@@ -1,14 +1,13 @@
 ---
 title: Haltung und Pausen beim Tippen
 description: Wie du Handgelenke, Schultern und Nacken beim Tippen entlastest, wo die Tastatur stehen sollte und warum kurze Pausen helfen.
-updated: 2026-10-28
+updated: 2026-12-02
 topic: health
 color: neutral
 cover: cover.jpg
 coverAlt: Wasserwaage mit mittiger Blase und ein Pausensymbol über der Grundreihe einer Tastatur
 translation: haltung-und-pausen
 order: 8
-draft: true
 ---
 
 Wer viel tippt, sitzt oft stundenlang in derselben Haltung. Meistens merkt man das erst, wenn Handgelenke, Schultern oder Nacken wehtun. Mit ein paar Einstellungen am Arbeitsplatz und regelmäßigen Pausen lässt sich das gut vermeiden.

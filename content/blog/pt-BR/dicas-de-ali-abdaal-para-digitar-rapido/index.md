@@ -60,7 +60,7 @@ Ali diz com todas as letras que no começo você fica mais devagar, e que mesmo 
 
 Ali percebeu que é mais rápido quando bate nas teclas com mais força. Ele mesmo admite que não tem dados sobre isso.
 
-**Aqui vemos de outro jeito.** É a nossa opinião, não uma regra fixa: achamos que um toque leve é a melhor escolha. A tecla já é acionada com pouca pressão, e cada batida mais forte sobrecarrega dedos e tendões, algo que se acumula ao longo de um dia de trabalho. Um toque leve também é mais silencioso e costuma ser mais uniforme. Combina com pulsos retos e um teclado plano na altura dos cotovelos.
+**Aqui vemos de outro jeito.** É a nossa opinião, não uma regra fixa: achamos que um toque leve é a melhor escolha. A tecla já é acionada com pouca pressão, e cada batida mais forte sobrecarrega dedos e tendões, algo que se acumula ao longo de um dia de trabalho. Um toque leve também é mais silencioso e costuma ser mais uniforme. Combina com pulsos retos e um teclado plano na altura dos cotovelos. Como arrumar seu posto de trabalho para isso, explicamos em [Postura e pausas ao digitar](/pt-br/blog/postura-e-pausas-ao-digitar/).
 
 Mesmo assim, cada mão digita de um jeito. O melhor é testar as duas formas, por exemplo alguns dias cada uma, e prestar atenção na sua precisão e em como suas mãos estão no fim do dia. O Keypacer mostra a velocidade e a precisão de cada sessão, então você pode comparar as duas na hora. Depois fique com a que funciona para você.
 

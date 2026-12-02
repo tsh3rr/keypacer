@@ -1,7 +1,7 @@
 ---
 title: Posture and breaks when typing
 description: How to take strain off your wrists, shoulders and neck while typing, where your keyboard should sit, and why short breaks help.
-updated: 2026-10-28
+updated: 2026-12-02
 topic: health
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: A spirit level with a centred bubble and a pause symbol above the home
 translation: haltung-und-pausen
 translatedFrom: de
 order: 8
-draft: true
 ---
 
 If you type a lot, you often sit in the same position for hours. Most people only notice when their wrists, shoulders or neck start to ache. A few adjustments to your desk and regular breaks go a long way towards preventing that.

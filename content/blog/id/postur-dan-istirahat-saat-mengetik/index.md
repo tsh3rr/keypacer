@@ -1,7 +1,7 @@
 ---
 title: Postur dan istirahat saat mengetik
 description: Cara mengurangi beban pada pergelangan tangan, bahu, dan leher saat mengetik, di mana keyboard sebaiknya diletakkan, dan mengapa istirahat singkat membantu.
-updated: 2026-10-28
+updated: 2026-12-02
 topic: health
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Waterpas dengan gelembung di tengah dan simbol jeda di atas baris dasa
 translation: haltung-und-pausen
 translatedFrom: de
 order: 8
-draft: true
 ---
 
 Jika kamu banyak mengetik, kamu sering duduk dalam posisi yang sama selama berjam-jam. Kebanyakan orang baru menyadarinya saat pergelangan tangan, bahu, atau leher mulai pegal. Beberapa penyesuaian pada mejamu dan istirahat yang rutin sangat membantu mencegahnya.

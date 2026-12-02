@@ -60,7 +60,7 @@ A sinistra le dita poggiano su <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kb
 
 Ali ha notato di essere più veloce quando colpisce i tasti con più forza. Lui stesso ammette di non avere dati a sostegno.
 
-**Qui la vediamo diversamente.** È il nostro parere, non una regola fissa: pensiamo che una battuta leggera sia la scelta migliore. Un tasto si attiva già con una pressione leggera, e ogni colpo più forte affatica di più dita e tendini, cosa che si accumula nel corso di una lunga giornata di lavoro. Una battuta leggera è anche più silenziosa e di solito più regolare. Si accompagna bene a polsi dritti e a una tastiera piatta all’altezza dei gomiti.
+**Qui la vediamo diversamente.** È il nostro parere, non una regola fissa: pensiamo che una battuta leggera sia la scelta migliore. Un tasto si attiva già con una pressione leggera, e ogni colpo più forte affatica di più dita e tendini, cosa che si accumula nel corso di una lunga giornata di lavoro. Una battuta leggera è anche più silenziosa e di solito più regolare. Si accompagna bene a polsi dritti e a una tastiera piatta all’altezza dei gomiti. Come sistemare la postazione per questo lo spieghiamo in [Postura e pause alla tastiera](/it/blog/postura-e-pause-alla-tastiera/).
 
 Detto questo, ognuno scrive un po’ a modo suo. La cosa migliore è provare entrambe, per esempio qualche giorno ciascuna, e fare attenzione alla tua precisione e a come senti le mani la sera. Keypacer ti mostra velocità e precisione di ogni sessione, così puoi confrontare le due direttamente. Poi scegli quella che fa per te.
 

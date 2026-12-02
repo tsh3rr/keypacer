@@ -1,7 +1,7 @@
 ---
 title: Postura e pause alla tastiera
 description: Come alleggerire polsi, spalle e collo quando scrivi, dove mettere la tastiera e perché le pause brevi aiutano.
-updated: 2026-10-28
+updated: 2026-12-02
 topic: health
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Una livella a bolla con la bolla al centro e un simbolo di pausa sopra
 translation: haltung-und-pausen
 translatedFrom: de
 order: 8
-draft: true
 ---
 
 Chi scrive molto passa spesso ore nella stessa posizione. Di solito ce ne si accorge solo quando fanno male i polsi, le spalle o il collo. Con qualche regolazione alla postazione e pause regolari lo si può evitare in buona parte.

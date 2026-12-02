@@ -1,7 +1,7 @@
 ---
 title: Postura e pausas ao escrever no teclado
 description: Como poupar pulsos, ombros e pescoço ao escrever, onde colocar o teclado e porque é que as pausas curtas ajudam.
-updated: 2026-10-28
+updated: 2026-12-02
 topic: health
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Um nível de bolha com a bolha ao centro e um símbolo de pausa por ci
 translation: haltung-und-pausen
 translatedFrom: de
 order: 8
-draft: true
 ---
 
 Quem escreve muito passa muitas vezes horas na mesma posição. Normalmente só se dá por isso quando os pulsos, os ombros ou o pescoço começam a doer. Com alguns ajustes no posto de trabalho e pausas regulares, consegue-se evitar boa parte disso.

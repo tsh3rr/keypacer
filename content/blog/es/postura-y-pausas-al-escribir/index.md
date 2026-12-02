@@ -1,7 +1,7 @@
 ---
 title: Postura y pausas al escribir en el teclado
 description: Cómo aliviar muñecas, hombros y cuello al escribir, dónde colocar el teclado y por qué ayudan las pausas cortas.
-updated: 2026-10-28
+updated: 2026-12-02
 topic: health
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Un nivel de burbuja con la burbuja centrada y un símbolo de pausa sob
 translation: haltung-und-pausen
 translatedFrom: de
 order: 8
-draft: true
 ---
 
 Quien escribe mucho suele pasar horas en la misma postura. Normalmente se nota cuando ya duelen las muñecas, los hombros o el cuello. Con unos pocos ajustes en el puesto de trabajo y pausas regulares se puede evitar en buena medida.

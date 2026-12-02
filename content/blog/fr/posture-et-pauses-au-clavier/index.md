@@ -1,7 +1,7 @@
 ---
 title: Posture et pauses au clavier
 description: Comment soulager poignets, épaules et nuque quand tu tapes, où placer ton clavier et pourquoi les courtes pauses aident.
-updated: 2026-10-28
+updated: 2026-12-02
 topic: health
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Un niveau à bulle avec la bulle au centre et un symbole pause au-dess
 translation: haltung-und-pausen
 translatedFrom: de
 order: 8
-draft: true
 ---
 
 Quand on tape beaucoup, on reste souvent des heures dans la même position. La plupart du temps, on ne s’en rend compte que lorsque les poignets, les épaules ou la nuque font mal. Quelques réglages au poste de travail et des pauses régulières permettent largement de l’éviter.

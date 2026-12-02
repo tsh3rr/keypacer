@@ -1,7 +1,7 @@
 ---
 title: Postura e pausas ao digitar
 description: Como poupar punhos, ombros e pescoço ao digitar, onde posicionar o teclado e por que pausas curtas ajudam.
-updated: 2026-10-28
+updated: 2026-12-02
 topic: health
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Um nível de bolha com a bolha no centro e um símbolo de pausa acima 
 translation: haltung-und-pausen
 translatedFrom: de
 order: 8
-draft: true
 ---
 
 Quem digita muito costuma passar horas na mesma posição. Em geral, só se percebe quando os punhos, os ombros ou o pescoço começam a doer. Com alguns ajustes no posto de trabalho e pausas regulares, dá para evitar boa parte disso.

@@ -1,7 +1,7 @@
 ---
 title: Postawa i przerwy przy pisaniu na klawiaturze
 description: Jak odciążyć nadgarstki, barki i kark przy pisaniu, gdzie ustawić klawiaturę i dlaczego krótkie przerwy pomagają.
-updated: 2026-10-28
+updated: 2026-12-02
 topic: health
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Poziomica z pęcherzykiem pośrodku i symbol pauzy nad rzędem podstaw
 translation: haltung-und-pausen
 translatedFrom: de
 order: 8
-draft: true
 ---
 
 Kto dużo pisze, często siedzi godzinami w tej samej pozycji. Zwykle zauważa się to dopiero wtedy, gdy zaczynają boleć nadgarstki, barki albo kark. Kilka zmian przy biurku i regularne przerwy pozwalają w dużej mierze tego uniknąć.

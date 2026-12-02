@@ -60,7 +60,7 @@ Ali le dit clairement : au début, ça te ralentit, et ça vaut quand même le c
 
 Ali a remarqué qu’il est plus rapide quand il frappe les touches plus fort. Il reconnaît lui-même qu’il n’a pas de données pour le prouver.
 
-**Là, on voit les choses autrement.** C’est notre avis, pas une règle absolue : on pense qu’une frappe légère est le meilleur choix. Une touche se déclenche déjà avec une faible pression, et chaque frappe plus forte sollicite davantage les doigts et les tendons, ce qui s’accumule sur une longue journée de travail. Une frappe légère est aussi plus silencieuse et en général plus régulière. Elle va bien avec des poignets droits et un clavier posé à plat, à hauteur des coudes.
+**Là, on voit les choses autrement.** C’est notre avis, pas une règle absolue : on pense qu’une frappe légère est le meilleur choix. Une touche se déclenche déjà avec une faible pression, et chaque frappe plus forte sollicite davantage les doigts et les tendons, ce qui s’accumule sur une longue journée de travail. Une frappe légère est aussi plus silencieuse et en général plus régulière. Elle va bien avec des poignets droits et un clavier posé à plat, à hauteur des coudes. Comment installer ton poste pour ça, on l’explique dans [Posture et pauses au clavier](/fr/blog/posture-et-pauses-au-clavier/).
 
 Cela dit, chacun tape un peu à sa façon. Le mieux, c’est d’essayer les deux, par exemple quelques jours chacune, et de faire attention à ta précision et à l’état de tes mains le soir. Keypacer t’affiche la vitesse et la précision de chaque séance, tu peux donc comparer les deux directement. Ensuite, garde ce qui te convient.
 

@@ -275,7 +275,7 @@ export const pl: Messages = {
   'result.firstTry': 'dobrze za pierwszym razem',
   'result.slips': { one: 'pomyłka', few: 'pomyłki', many: 'pomyłek', other: 'pomyłki' },
   'result.noSlips': 'ani jednego złego klawisza',
-  'result.corrected': 'złych klawiszy, które poprawiłeś',
+  'result.corrected': 'miejsc, w których się pomyliłeś i poprawiłeś',
   'result.better': 'Poprawiło się',
   'result.worse': 'Wymaga ćwiczeń',
   'result.noBetter': 'Tym razem nic wyraźnie się nie poprawiło.',

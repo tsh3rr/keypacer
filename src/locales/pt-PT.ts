@@ -274,7 +274,7 @@ export const ptPT: Messages = {
   'result.firstTry': 'certas à primeira',
   'result.slips': { one: 'deslize', other: 'deslizes' },
   'result.noSlips': 'nem uma tecla errada',
-  'result.corrected': 'teclas erradas que corrigiste',
+  'result.corrected': 'sítios onde erraste e corrigiste',
   'result.better': 'Melhorou',
   'result.worse': 'Precisa de mais treino',
   'result.noBetter': 'Desta vez nada melhorou claramente.',

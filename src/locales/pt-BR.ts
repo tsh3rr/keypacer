@@ -274,7 +274,7 @@ export const ptBR: Messages = {
   'result.firstTry': 'certas na primeira tentativa',
   'result.slips': { one: 'deslize', other: 'deslizes' },
   'result.noSlips': 'nenhuma tecla errada',
-  'result.corrected': 'teclas erradas que você corrigiu',
+  'result.corrected': 'pontos em que você errou e corrigiu',
   'result.better': 'Melhorou',
   'result.worse': 'Precisa de mais treino',
   'result.noBetter': 'Nada melhorou claramente desta vez.',

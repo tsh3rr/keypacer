@@ -271,7 +271,7 @@ export const de: Messages = {
   'result.firstTry': 'beim ersten Versuch richtig',
   'result.slips': { one: 'Fehler', other: 'Fehler' },
   'result.noSlips': 'keine einzige falsche Taste',
-  'result.corrected': 'falsche Tasten, die du korrigiert hast',
+  'result.corrected': 'Stellen, an denen du dich vertippt hast',
   'result.better': 'Besser geworden',
   'result.worse': 'Braucht mehr Übung',
   'result.noBetter': 'Diesmal nichts deutlich besser.',

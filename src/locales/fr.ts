@@ -274,7 +274,7 @@ export const fr: Messages = {
   'result.firstTry': 'juste du premier coup',
   'result.slips': { one: 'faute', other: 'fautes' },
   'result.noSlips': 'pas une seule mauvaise touche',
-  'result.corrected': 'mauvaises touches corrigées',
+  'result.corrected': 'endroits où tu t’es trompé, puis corrigé',
   'result.better': 'En progrès',
   'result.worse': 'À retravailler',
   'result.noBetter': 'Rien de nettement meilleur cette fois.',

@@ -272,7 +272,7 @@ export const es: Messages = {
   'result.firstTry': 'bien al primer intento',
   'result.slips': { one: 'fallo', other: 'fallos' },
   'result.noSlips': 'ni una sola tecla equivocada',
-  'result.corrected': 'teclas equivocadas que corregiste',
+  'result.corrected': 'sitios donde te equivocaste y corregiste',
   'result.better': 'Ha mejorado',
   'result.worse': 'Necesita más práctica',
   'result.noBetter': 'Esta vez nada ha mejorado claramente.',

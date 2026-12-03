@@ -277,7 +277,7 @@ export const en = {
   'result.firstTry': 'right on the first try',
   'result.slips': { one: 'slip', other: 'slips' },
   'result.noSlips': 'not a single wrong key',
-  'result.corrected': 'wrong keys you corrected',
+  'result.corrected': 'spots you mistyped and fixed',
   'result.better': 'Got better',
   'result.worse': 'Needs more work',
   'result.noBetter': 'Nothing clearly better this time.',

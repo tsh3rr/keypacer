@@ -5,7 +5,9 @@ import type { KeystrokeEvent, PracticeContext } from './types';
  * KeystrokeEvent. Pure logic, no DOM or storage, so it is easy to test.
  *
  * Errors do not advance the cursor: the user must type the correct key
- * before moving on.
+ * before moving on. Like the result card and the weakness model, `errors`
+ * and `accuracy()` count each position at most once (first-try scoring), so
+ * a burst of wrong keys after one slip costs time, not extra errors.
  *
  * Positions index Unicode code points, not UTF-16 units, and text and input
  * are NFC-normalized so accented letters compare equal however they were
@@ -16,10 +18,14 @@ export class TypingSession {
   readonly text: string;
   readonly context: PracticeContext;
   position = 0;
+  /** Positions where the first keypress was wrong. */
   errors = 0;
+  /** Every wrong keypress, including repeats at the same position. */
+  wrongKeys = 0;
   startedAt: number | null = null;
   private lastTime: number | null = null;
   private lastActual: string | null = null;
+  private slipAt = -1;
   private readonly chars: string[];
 
   constructor(text: string, context: PracticeContext, id: string = newSessionId()) {
@@ -67,7 +73,13 @@ export class TypingSession {
     this.lastTime = now;
     this.lastActual = actual;
     if (correct) this.position++;
-    else this.errors++;
+    else {
+      this.wrongKeys++;
+      if (this.slipAt !== this.position) {
+        this.slipAt = this.position;
+        this.errors++;
+      }
+    }
     return event;
   }
 
@@ -78,9 +90,10 @@ export class TypingSession {
     return this.position / 5 / minutes;
   }
 
+  /** Share of attempted positions typed right on the first try. */
   accuracy(): number {
-    const total = this.position + this.errors;
-    return total === 0 ? 1 : this.position / total;
+    const attempted = this.position + (this.slipAt === this.position ? 1 : 0);
+    return attempted === 0 ? 1 : (attempted - this.errors) / attempted;
   }
 }
 

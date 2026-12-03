@@ -274,7 +274,7 @@ export const id: Messages = {
   'result.firstTry': 'benar pada percobaan pertama',
   'result.slips': { one: 'salah ketik', other: 'salah ketik' },
   'result.noSlips': 'tidak ada satu tombol pun yang salah',
-  'result.corrected': 'tombol salah yang kamu perbaiki',
+  'result.corrected': 'tempat kamu salah ketik lalu memperbaikinya',
   'result.better': 'Membaik',
   'result.worse': 'Perlu dilatih lagi',
   'result.noBetter': 'Kali ini belum ada yang jelas membaik.',

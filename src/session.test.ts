@@ -34,9 +34,23 @@ describe('TypingSession', () => {
     const s = new TypingSession('hello', EN, 'x');
     for (const [i, c] of [...'hellx'].entries()) s.press(c, i * 100);
     s.press('o', 600);
-    expect(s.accuracy()).toBeCloseTo(5 / 6);
+    expect(s.accuracy()).toBeCloseTo(4 / 5);
     // 5 chars = 1 word in 600 ms = 100 WPM
     expect(s.wpm(600)).toBeCloseTo(100);
+  });
+
+  it('counts a burst of wrong keys at one position as one error', () => {
+    const s = new TypingSession('the cat', EN, 'x');
+    s.press('t', 0);
+    for (const c of 'e ca') s.press(c, 100); // skipped the h and kept going
+    expect(s.errors).toBe(1);
+    expect(s.wrongKeys).toBe(4);
+    expect(s.accuracy()).toBeCloseTo(1 / 2); // t right, h wrong so far
+    for (const c of 'he cat') s.press(c, 200);
+    expect(s.done).toBe(true);
+    expect(s.accuracy()).toBeCloseTo(6 / 7);
+    s.press('x', 300);
+    expect(s.errors).toBe(1);
   });
 
   it('matches accented letters however they were composed', () => {

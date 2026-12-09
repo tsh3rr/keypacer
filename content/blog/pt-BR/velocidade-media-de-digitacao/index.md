@@ -1,14 +1,13 @@
 ---
 title: "Qual é a velocidade média de digitação? Valores em PPM e toques"
 description: Em média, as pessoas digitam cerca de 52 palavras por minuto. Valores de referência do iniciante ao profissional e como medir bem a sua velocidade.
-updated: 2026-10-29
+updated: 2026-12-09
 topic: knowledge
 cover: cover.jpg
 coverAlt: Um velocímetro com o ponteiro logo depois do meio e, embaixo, uma fileira de teclas
 translation: tempo-durchschnitt
 translatedFrom: de
 order: 12
-draft: true
 ---
 
 No computador, a maioria das pessoas digita entre 30 e 60 palavras por minuto (PPM), cerca de 52 em média. Isso dá uns 260 toques por minuto. Se você chega a 70 PPM ou mais, digita bem mais rápido que a maioria. No celular, a média fica em torno de 36 PPM.

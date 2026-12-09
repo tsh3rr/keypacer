@@ -1,13 +1,12 @@
 ---
 title: "Wie schnell tippt der Durchschnitt? Richtwerte in WpM und Anschlägen"
 description: Im Schnitt tippen Menschen rund 52 Wörter pro Minute. Richtwerte vom Einstieg bis zum Profi und wie du dein eigenes Tempo richtig misst.
-updated: 2026-10-29
+updated: 2026-12-09
 topic: knowledge
 cover: cover.jpg
 coverAlt: Ein Tacho, dessen Zeiger knapp über der Mitte steht, darunter eine Reihe Tasten
 translation: tempo-durchschnitt
 order: 12
-draft: true
 ---
 
 Am Computer tippen die meisten Menschen zwischen 30 und 60 Wörtern pro Minute (WpM), im Durchschnitt etwa 52. Das entspricht rund 260 Anschlägen pro Minute. Wer 70 WpM oder mehr schafft, ist deutlich schneller als die meisten. Am Smartphone liegt der Schnitt bei etwa 36 WpM.

@@ -1,14 +1,13 @@
 ---
 title: "Quelle est la vitesse de frappe moyenne ? Repères en MPM et en frappes"
 description: En moyenne, on tape environ 52 mots par minute. Des repères du débutant au pro, et comment bien mesurer ta propre vitesse.
-updated: 2026-10-29
+updated: 2026-12-09
 topic: knowledge
 cover: cover.jpg
 coverAlt: Un compteur de vitesse dont l'aiguille dépasse à peine le milieu, avec une rangée de touches en dessous
 translation: tempo-durchschnitt
 translatedFrom: de
 order: 12
-draft: true
 ---
 
 Sur ordinateur, la plupart des gens tapent entre 30 et 60 mots par minute (MPM), environ 52 en moyenne. Cela correspond à environ 260 frappes par minute. Si tu atteins 70 MPM ou plus, tu tapes nettement plus vite que la plupart des gens. Sur smartphone, la moyenne tourne autour de 36 MPM.

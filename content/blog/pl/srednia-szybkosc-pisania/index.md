@@ -1,14 +1,13 @@
 ---
 title: "Jaka jest średnia szybkość pisania? Wartości w słowach i znakach na minutę"
 description: Przeciętnie piszemy około 52 słów na minutę. Wartości od początkującego do zawodowca i jak dobrze zmierzyć własne tempo.
-updated: 2026-10-29
+updated: 2026-12-09
 topic: knowledge
 cover: cover.jpg
 coverAlt: Prędkościomierz ze wskazówką tuż za połową, pod nim rząd klawiszy
 translation: tempo-durchschnitt
 translatedFrom: de
 order: 12
-draft: true
 ---
 
 Na komputerze większość ludzi pisze od 30 do 60 słów na minutę (sł./min), średnio około 52. To mniej więcej 260 znaków na minutę. Jeśli osiągasz 70 sł./min lub więcej, piszesz wyraźnie szybciej niż większość. Na smartfonie średnia wynosi około 36 sł./min.

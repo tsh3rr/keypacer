@@ -1,14 +1,13 @@
 ---
 title: "What is the average typing speed? Benchmarks in WPM and characters"
 description: The average person types about 52 words per minute. Benchmarks from beginner to pro, and how to measure your own speed properly.
-updated: 2026-10-29
+updated: 2026-12-09
 topic: knowledge
 cover: cover.jpg
 coverAlt: A speedometer with its needle just past the middle, a row of keys below it
 translation: tempo-durchschnitt
 translatedFrom: de
 order: 12
-draft: true
 ---
 
 On a computer, most people type between 30 and 60 words per minute (WPM), about 52 on average. That is around 260 characters per minute. If you manage 70 WPM or more, you are clearly faster than most people. On a smartphone the average is about 36 WPM.

@@ -1,14 +1,13 @@
 ---
 title: "¿Cuál es la velocidad media de escritura? Valores en PPM y pulsaciones"
 description: De media, la gente escribe unas 52 palabras por minuto. Valores de referencia desde principiante hasta profesional y cómo medir bien tu velocidad.
-updated: 2026-10-29
+updated: 2026-12-09
 topic: knowledge
 cover: cover.jpg
 coverAlt: Un velocímetro con la aguja justo pasada la mitad y debajo una fila de teclas
 translation: tempo-durchschnitt
 translatedFrom: de
 order: 12
-draft: true
 ---
 
 En el ordenador, la mayoría de la gente escribe entre 30 y 60 palabras por minuto (PPM), unas 52 de media. Eso equivale a unas 260 pulsaciones por minuto. Si llegas a 70 PPM o más, escribes claramente más rápido que la mayoría. En el móvil la media ronda las 36 PPM.

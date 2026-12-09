@@ -1,14 +1,13 @@
 ---
 title: "Qual è la velocità media di battitura? Valori in PPM e battute"
 description: In media si scrivono circa 52 parole al minuto. Valori di riferimento dal principiante al professionista e come misurare bene la tua velocità.
-updated: 2026-10-29
+updated: 2026-12-09
 topic: knowledge
 cover: cover.jpg
 coverAlt: Un tachimetro con la lancetta appena oltre la metà, sotto una fila di tasti
 translation: tempo-durchschnitt
 translatedFrom: de
 order: 12
-draft: true
 ---
 
 Al computer la maggior parte delle persone scrive tra 30 e 60 parole al minuto (PPM), circa 52 in media. Corrisponde a circa 260 battute al minuto. Se arrivi a 70 PPM o più, scrivi decisamente più veloce della maggior parte delle persone. Sullo smartphone la media è di circa 36 PPM.

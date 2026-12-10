@@ -1,14 +1,13 @@
 ---
 title: "Qual é a velocidade média de escrita ao teclado? Valores em PPM e toques"
 description: Em média, escreve-se cerca de 52 palavras por minuto ao teclado. Valores de referência do principiante ao profissional e como medir bem a tua velocidade.
-updated: 2026-10-29
+updated: 2026-12-09
 topic: knowledge
 cover: cover.jpg
 coverAlt: Um velocímetro com o ponteiro logo a seguir ao meio e, por baixo, uma fila de teclas
 translation: tempo-durchschnitt
 translatedFrom: de
 order: 12
-draft: true
 ---
 
 No computador, a maioria das pessoas escreve entre 30 e 60 palavras por minuto (PPM), cerca de 52 em média. Isso dá à volta de 260 toques por minuto. Se chegas às 70 PPM ou mais, escreves claramente mais depressa do que a maioria. No telemóvel, a média ronda as 36 PPM.

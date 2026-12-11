@@ -67,6 +67,40 @@ export function stepGaps(model: WeaknessModel, state: CurriculumState, blocking:
       || (a.reason === 'errors' ? b.errorRate - a.errorRate : a.reason === 'slow' ? b.latencyMs / b.targetMs - a.latencyMs / a.targetMs : 0));
 }
 
+/** An unlocked letter ranked for targeted practice, with why it is weak. */
+export interface WeakLetter extends StepGap {
+  /** It holds up the next unlock. */
+  blocking: boolean;
+  /** How far from the bar: 1 is right at it, above 1 is short of it. */
+  shortfall: number;
+}
+
+/**
+ * Every unlocked letter, weakest first: the ones blocking the next unlock
+ * ahead (in `stepGaps` order), then the rest by how close they are to falling
+ * short of the bar (error rate against its bar, or time per key against its bar).
+ */
+export function weakLetters(model: WeaknessModel, state: CurriculumState, p: DrillParams = DEFAULT_DRILL_PARAMS): WeakLetter[] {
+  const letters = state.unlocked.filter(isLetter);
+  const blocking = blockingKeys(model, state, p).filter(isLetter);
+  const gaps = stepGaps(model, state, blocking, p);
+  const shortfall = (g: StepGap) => Math.max(g.errorRate / g.maxErrorRate, g.latencyMs / g.targetMs);
+  const ahead = gaps.map((g) => ({ ...g, blocking: true, shortfall: shortfall(g) }));
+  const rest = letters
+    .filter((k) => !blocking.includes(k))
+    .map((step): WeakLetter => {
+      const stats = stepStats(model, step, state);
+      const gap = barGap(stats, state, p);
+      const g: StepGap = {
+        step, reason: 'errors', errorRate: stats?.errorRate ?? 0, latencyMs: stats?.latencyMs ?? 0, targetMs: gap.targetMs, maxErrorRate: gap.maxErrorRate,
+      };
+      if (g.latencyMs / g.targetMs > g.errorRate / g.maxErrorRate) g.reason = 'slow';
+      return { ...g, blocking: false, shortfall: shortfall(g) };
+    })
+    .sort((a, b) => b.shortfall - a.shortfall);
+  return [...ahead, ...rest];
+}
+
 const isLetter = (c: string) => /^\p{L}$/u.test(c);
 const isDigit = (c: string) => /^\p{Nd}$/u.test(c);
 

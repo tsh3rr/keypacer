@@ -133,6 +133,16 @@ export interface DrillParams {
   blockerCoverage: number;
   /** At most this many blocking letters get that share at once, in unlock order. */
   blockerMax: number;
+  /**
+   * Targeted practice ("Gezielt üben"): a block of `targetDrills` short drills of `targetSeconds`
+   * each, every word holding at least one of the chosen letters (at most `targetMaxLetters`).
+   * It is offered after `targetSuggestDrills` core drills without an unlock, and again that many
+   * drills after the learner put it off or finished a block.
+   */
+  targetDrills: number;
+  targetSeconds: number;
+  targetMaxLetters: number;
+  targetSuggestDrills: number;
 }
 
 export const DEFAULT_DRILL_PARAMS: Readonly<DrillParams> = Object.freeze({
@@ -196,6 +206,10 @@ export const DEFAULT_DRILL_PARAMS: Readonly<DrillParams> = Object.freeze({
   hotCoverage: 0.35,
   blockerCoverage: 0.15,
   blockerMax: 3,
+  targetDrills: 5,
+  targetSeconds: 40,
+  targetMaxLetters: 6,
+  targetSuggestDrills: 10,
 });
 
 /** Speed tiers in WPM. Tier n (1-based) sets the per-key latency target T = 12,000 / WPM ms. */
@@ -248,6 +262,11 @@ export interface CurriculumState {
    * The next drills lean on them right away. Missing in states saved before it existed.
    */
   hotKeys?: HotKey[];
+  /**
+   * `blockedDrills` count from which targeted practice may be offered again, after the learner put
+   * it off or did a block. Missing (offer from `targetSuggestDrills`) in states saved before it existed.
+   */
+  targetOfferAt?: number;
 }
 
 /** A key recently missed more often than the unlock bar allows; see `DrillParams.hotMinErrors`. */
@@ -264,8 +283,10 @@ export type KeyTally = Record<string, { attempts: number; errors: number }>;
  * - core: the adaptive drill; the only kind that unlocks keys and changes tier.
  * - focus: a short burst on the focus key, after every few core drills.
  * - sentence: real sentences, after a focus burst once enough letters are unlocked.
+ * - target: targeted practice, only on letters the learner picked (see `targetDrill`). Started by
+ *   the learner, never by `nextKind`; it can unlock the next step but does not count as stuck.
  */
-export type DrillKind = 'warmup' | 'core' | 'focus' | 'sentence';
+export type DrillKind = 'warmup' | 'core' | 'focus' | 'sentence' | 'target';
 
 export interface Drill {
   text: string;
@@ -627,6 +648,12 @@ export function nextDrill(
   seed: number,
   p: DrillParams = DEFAULT_DRILL_PARAMS,
 ): Drill {
+  if (kind === 'target') {
+    // Without letters picked: the ones blocking the next unlock, else the three weakest.
+    const blocking = blockingKeys(model, state, p).filter(isLetter);
+    const weakest = model.keys.filter((k) => state.unlocked.includes(k.item) && isLetter(k.item)).map((k) => k.item);
+    return targetDrill(model, state, corpus, blocking.length ? blocking : weakest.slice(0, 3), seed, p);
+  }
   if (kind === 'sentence') {
     const drill = sentenceDrill(model, state, corpus, seed, p);
     if (drill) return drill;
@@ -1116,6 +1143,25 @@ export function afterDrill(
     s.hotKeys = updateHotKeys(s.hotKeys ?? [], result.keys, p, overBar);
   }
 
+  // Targeted practice is typed slowly on purpose, so it moves neither pace, recovery nor the tier, and
+  // it is not a drill without an unlock either. But once its letters meet the bar, the next step comes.
+  if (drill.kind === 'target') {
+    if (s.focusKey !== null && meetsBar(stepStats(model, s.focusKey, s), s, p)) {
+      changes.push({ type: 'focus-met', key: s.focusKey });
+      s.focusKey = null;
+    }
+    const next = unlockSteps(corpus, s.layout).find((k) => !s.unlocked.includes(k));
+    if (next !== undefined && blockingKeys(model, s, p).length === 0) {
+      s.unlocked.push(next);
+      s.focusKey = next;
+      s.blocker = null;
+      s.blockedDrills = 0;
+      s.targetOfferAt = undefined;
+      changes.push({ type: 'unlock', key: next });
+    }
+    return { state: s, changes };
+  }
+
   // Pace: up 5% after a clean drill that reached it, down after a sloppy one, and never far above
   // the usual speed, so accuracy alone cannot compound it out of reach.
   const speed = s.speedWpm === undefined ? result.wpm : s.speedWpm + p.speedSmoothing * (result.wpm - s.speedWpm);
@@ -1154,6 +1200,7 @@ export function afterDrill(
     s.focusKey = next;
     s.blocker = null;
     s.blockedDrills = 0;
+    s.targetOfferAt = undefined;
     changes.push({ type: 'unlock', key: next });
   } else if (blocking.length > 0) {
     // Stuck rule: counted in drills without an unlock, whichever steps block, so a step that keeps
@@ -1194,6 +1241,7 @@ export function afterDrill(
   } else {
     s.blocker = null;
     s.blockedDrills = 0;
+    s.targetOfferAt = undefined;
   }
 
   // Tier: the last few core drills average the next tier's speed, accurately, no new key is still settling in,
@@ -1271,4 +1319,101 @@ export function drillFeedback(
     improved: changes.filter((c) => c.delta < 0).slice(0, count),
     slipped: changes.filter((c) => c.delta > 0).reverse().slice(0, count),
   };
+}
+
+// --- Targeted practice ---
+
+/** Whether to offer targeted practice now: long enough without an unlock, and not put off. */
+export function offerTarget(state: Pick<CurriculumState, 'blockedDrills' | 'targetOfferAt'>, p: DrillParams = DEFAULT_DRILL_PARAMS): boolean {
+  return state.blockedDrills >= Math.max(p.targetSuggestDrills, state.targetOfferAt ?? 0);
+}
+
+/** The state with the offer put off for another `targetSuggestDrills` drills without an unlock. */
+export function snoozeTarget(state: CurriculumState, p: DrillParams = DEFAULT_DRILL_PARAMS): CurriculumState {
+  return { ...state, targetOfferAt: state.blockedDrills + p.targetSuggestDrills };
+}
+
+/**
+ * A targeted-practice drill: only words that hold at least one of `letters`, about `targetSeconds`
+ * long at the learner's pace. The letters take turns, so each gets about the same share, and words
+ * dense in them win. A letter often typed as another unlocked one also gets a word with both, so the
+ * two keys are told apart. Real words first, pseudo-words when the unlocked letters make too few.
+ * Letters only, no capitals or marks: the point is the letters. Pure given the seed.
+ */
+export function targetDrill(
+  model: WeaknessModel,
+  state: CurriculumState,
+  corpus: Corpus,
+  letters: readonly string[],
+  seed: number,
+  p: DrillParams = DEFAULT_DRILL_PARAMS,
+): Drill {
+  const allowed = letterSet(state);
+  const focus = [...new Set(letters)].filter((c) => allowed.has(c)).slice(0, p.targetMaxLetters);
+  if (focus.length === 0) return nextDrill(model, state, corpus, 'core', seed, p);
+  const rand = seededRandom(seed);
+  const isFocus = (c: string) => focus.includes(c);
+  const density = (w: string) => [...w].filter(isFocus).length / [...w].length;
+
+  const rank = wordRanks(corpus);
+  const real = eligibleWords(corpus, allowed).filter((w) => [...w].some(isFocus));
+  const share = pseudoShare(real.length, corpus.words.length, p);
+  const pseudo = new Set<string>();
+  if (share > 0) {
+    const tri = trigramModel(corpus);
+    const boost = (item: string) => ([...item].some(isFocus) ? 1 : 0);
+    for (let tries = 0; pseudo.size < p.pseudoPool && tries < p.pseudoPool * 10; tries++) {
+      const w = tri.sample({ allowed, boost, rand });
+      if (w !== null && tri.acceptable(w) && [...w].some(isFocus)) pseudo.add(w);
+    }
+  }
+  const rareLog = -Math.log(corpus.words.length + 1);
+  const candidates: Candidate[] = [
+    ...real.map((word) => ({ word, pseudo: false, base: 2 * density(word) - p.frequencyPull * Math.log((rank.get(word) ?? 0) + 1) })),
+    ...[...pseudo].map((word) => ({ word, pseudo: true, base: 2 * density(word) + p.frequencyPull * rareLog })),
+  ];
+  if (candidates.length === 0) return nextDrill(model, state, corpus, 'core', seed, p);
+
+  const recent = new Map<string, number>();
+  for (const drill of state.recentWords) for (const w of new Set(drill)) recent.set(w, (recent.get(w) ?? 0) + 1);
+  const used = new Map<string, number>();
+  const score = (c: Candidate) =>
+    c.base - p.recentPenalty * (recent.get(c.word) ?? 0) - p.repeatPenalty * (used.get(c.word) ?? 0);
+  const draw = (pool: Candidate[]) => {
+    const c = softmaxPick(pool, score, p.temperature, rand);
+    used.set(c.word, (used.get(c.word) ?? 0) + 1);
+    return c;
+  };
+
+  // Each pick goes to the letter typed least so far in this drill.
+  const typed = new Map(focus.map((c) => [c, 0]));
+  const pools = new Map(focus.map((c) => [c, candidates.filter((x) => x.word.includes(c))]));
+  const budget = (state.paceWpm * 5 * p.targetSeconds) / 60;
+  const picked: Candidate[] = [];
+  let length = 0;
+  while (length < budget || picked.length < 5) {
+    const open = focus.filter((c) => pools.get(c)!.length > 0);
+    const letter = open.reduce((a, b) => (typed.get(b)! < typed.get(a)! ? b : a), open[0]);
+    const c = draw(pools.get(letter)!);
+    picked.push(c);
+    length += c.word.length + 1;
+    for (const ch of c.word) if (typed.has(ch)) typed.set(ch, typed.get(ch)! + 1);
+  }
+
+  // Confusions: a word with both the letter and the key it is often typed as.
+  for (const letter of focus) {
+    const key = model.keys.find((k) => k.item === letter);
+    const confused = key?.confusions.find((c) => allowed.has(c.typed) && c.weight >= 1)?.typed;
+    if (!confused) continue;
+    const pool = candidates.filter((c) => c.word.includes(letter) && c.word.includes(confused));
+    if (pool.length === 0 || picked.some((c) => c.word.includes(letter) && c.word.includes(confused))) continue;
+    // Replace the pick with the fewest focus letters.
+    let slot = 0;
+    picked.forEach((c, i) => { if (density(c.word) < density(picked[slot].word)) slot = i; });
+    release(used, picked[slot].word);
+    picked[slot] = draw(pool);
+  }
+
+  const baseWords = spaceOut(picked.map((c) => c.word), focus, p.spacing, rand);
+  return { text: baseWords.join(' '), words: baseWords, baseWords, targets: focus, kind: 'target', paceWpm: state.paceWpm, seed };
 }

@@ -1,4 +1,5 @@
 import { pct, t, tNodes } from './i18n';
+import { targetIcon } from './targetView';
 
 /**
  * The status bar above the practice text: one pill split into four segments
@@ -23,6 +24,8 @@ export interface CoachData {
     about: string;
     /** Label of the button that opens the extras test for the current stage, or null when it cannot. */
     test: string | null;
+    /** Label of the button that opens targeted practice, or null when it cannot. */
+    target?: string | null;
   };
   round: {
     steps: { name: string; state: 'done' | 'current' | 'upcoming' | 'locked' }[];
@@ -78,6 +81,7 @@ export class CoachBar {
     private readonly onProgress: (target: ProgressTarget) => void,
     private readonly onClose: () => void,
     private readonly onTest: () => void,
+    private readonly onTarget: (anchor: HTMLElement) => void = () => {},
   ) {
     this.chips = new Map([...bar.querySelectorAll<HTMLButtonElement>('[data-pop]')].map((b) => [b.dataset.pop as ChipId, b]));
     for (const [id, chip] of this.chips) {
@@ -216,6 +220,16 @@ export class CoachBar {
             this.onTest();
           });
           sec.append(test);
+        }
+        if (d.path.target) {
+          const target = el('button', 'pop-target');
+          target.append(targetIcon(), d.path.target);
+          target.addEventListener('click', () => {
+            const anchor = this.chips.get('path')!;
+            this.close(false);
+            this.onTarget(anchor);
+          });
+          sec.append(target);
         }
         sec.append(this.more(t('coach.pathMore'), 'path'));
         break;

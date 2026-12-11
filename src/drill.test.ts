@@ -6,8 +6,8 @@ import { es } from './corpora/es';
 import {
   CAPITALS, DEFAULT_DRILL_PARAMS, DEFAULT_PUNCTUATION, DIGIT_ORDER, afterDrill, barGap, decorate, drillFeedback, drillResult,
   eligibleWords, initialCurriculum, isNewSession, modelOptions, needsShift, nextDrill, nextKind, openChars, pseudoShare,
-  reviewItems, seededRandom, sentencePool, sentencesReady, spaceOut, stepChars, stepStats, tierTargetMs, unlockOrder, unlockSteps,
-  updateHotKeys, type CurriculumState,
+  offerTarget, reviewItems, seededRandom, sentencePool, sentencesReady, snoozeTarget, spaceOut, stepChars, stepStats, targetDrill, tierTargetMs,
+  unlockOrder, unlockSteps, updateHotKeys, type CurriculumState,
 } from './drill';
 import { TrigramModel } from './pseudowords';
 import { TypingSession } from './session';
@@ -841,5 +841,88 @@ describe('letters blocking the next unlock', () => {
     const m = fakeModel(unlocked.map((c) => key(c, c === 'z' ? { errorRate: 0.048 } : {})));
     const plain = fakeModel(unlocked.map((c) => key(c)));
     expect(nextDrill(m, base, de, 'focus', 3).text).toBe(nextDrill(plain, base, de, 'focus', 3).text);
+  });
+});
+
+describe('targeted practice', () => {
+  const order = unlockOrder(de);
+  const unlocked = order.slice(0, order.indexOf('p'));
+  const base: CurriculumState = { ...initialCurriculum(de, { language: 'de', layout: 'qwertz-de' }), unlocked, paceWpm: 23 };
+  const weak = ['e', 'n', 'r'];
+  const m = fakeModel(unlocked.map((c) => key(c, weak.includes(c) ? { errorRate: 0.09 } : {})));
+
+  it('only writes words that hold one of the picked letters, typeable with the unlocked ones', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const d = targetDrill(m, base, de, weak, seed);
+      expect(d.kind).toBe('target');
+      expect(d.targets).toEqual(weak);
+      expect(d.words.length).toBeGreaterThanOrEqual(5);
+      for (const w of d.words) {
+        expect(weak.some((c) => w.includes(c)), w).toBe(true);
+        for (const c of w) expect(unlocked, w).toContain(c);
+      }
+    }
+  });
+
+  it('gives each picked letter a fair share, rare ones like z included', () => {
+    expect(unlocked).toContain('z');
+    const counts = new Map<string, number>([['z', 0], ['k', 0], ['e', 0]]);
+    for (let seed = 1; seed <= 10; seed++) {
+      for (const w of targetDrill(m, base, de, ['z', 'k', 'e'], seed).words) for (const c of w) if (counts.has(c)) counts.set(c, counts.get(c)! + 1);
+    }
+    const min = Math.min(...counts.values());
+    const max = Math.max(...counts.values());
+    expect(min).toBeGreaterThan(0);
+    // The letter that comes along anyway (e) may lead, but the rare ones are not starved.
+    expect(min / max).toBeGreaterThan(0.25);
+  });
+
+  it('adds a word with both keys for a letter often typed as another', () => {
+    const confused = fakeModel(unlocked.map((c) => key(c, c === 'e' ? { errorRate: 0.09, confusions: [{ typed: 'r', weight: 5, count: 5 }] } : {})));
+    for (let seed = 1; seed <= 5; seed++) {
+      expect(targetDrill(confused, base, de, ['e'], seed).words.some((w) => w.includes('e') && w.includes('r'))).toBe(true);
+    }
+  });
+
+  it('is reproducible from its seed, and falls back to a core drill without letters to drill', () => {
+    expect(targetDrill(m, base, de, weak, 7).text).toBe(targetDrill(m, base, de, weak, 7).text);
+    expect(targetDrill(m, base, de, ['q'], 7).kind).toBe('core');
+  });
+
+  it('drills the blocking letters when asked for a target drill without letters', () => {
+    const d = nextDrill(m, base, de, 'target', 3);
+    expect(d.kind).toBe('target');
+    expect(new Set(d.targets)).toEqual(new Set(weak));
+  });
+
+  it('neither counts as stuck nor moves pace or tier, but unlocks once the letters meet the bar', () => {
+    const drill = { kind: 'target' as const, words: ['rennen'] };
+    const stuck: CurriculumState = { ...base, blockedDrills: 12 };
+    const r = afterDrill(m, stuck, de, drill, { wpm: 8, accuracy: 0.9 });
+    expect(r.state.blockedDrills).toBe(12);
+    expect(r.state.paceWpm).toBe(stuck.paceWpm);
+    expect(r.state.tier).toBe(stuck.tier);
+    expect(r.state.recovery).toBe(false);
+    expect(r.state.unlocked).toEqual(unlocked);
+
+    const ready = fakeModel(unlocked.map((c) => key(c)));
+    const u = afterDrill(ready, stuck, de, drill, { wpm: 8, accuracy: 0.99 });
+    expect(u.state.unlocked).toEqual([...unlocked, 'p']);
+    expect(u.state.blockedDrills).toBe(0);
+    expect(u.changes).toContainEqual({ type: 'unlock', key: 'p' });
+  });
+
+  it('is offered after enough drills without an unlock, and put off for as many again', () => {
+    const p = DEFAULT_DRILL_PARAMS;
+    expect(offerTarget({ blockedDrills: p.targetSuggestDrills - 1 })).toBe(false);
+    const due: CurriculumState = { ...base, blockedDrills: p.targetSuggestDrills };
+    expect(offerTarget(due)).toBe(true);
+    const later = snoozeTarget(due);
+    expect(offerTarget(later)).toBe(false);
+    expect(offerTarget({ ...later, blockedDrills: 2 * p.targetSuggestDrills })).toBe(true);
+    // An unlock clears the snooze.
+    const ready = fakeModel(unlocked.map((c) => key(c)));
+    const after = afterDrill(ready, later, de, { kind: 'core', words: ['line'] }, { wpm: 20, accuracy: 0.98 }).state;
+    expect(after.targetOfferAt).toBeUndefined();
   });
 });

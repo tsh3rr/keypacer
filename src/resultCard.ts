@@ -1,5 +1,6 @@
 import { gateEmpty, gateParts, type GateData } from './gateView';
 import { num, pct, pctBar, t, tNodes } from './i18n';
+import { targetIcon } from './targetView';
 
 /**
  * The card that pops up when a drill is finished: the headline numbers,
@@ -37,6 +38,20 @@ export interface ResultData {
   maxError?: number;
   /** Keys missed too often lately, which the next drill brings up more often. */
   hotNext?: string[];
+  /** Targeted practice, offered when the learner has been stuck a while. */
+  offer?: TargetOffer | null;
+}
+
+export interface TargetOffer {
+  /** Core drills without an unlock. */
+  stuck: number;
+  /** Key cap of the next unlock. */
+  next: string;
+  /** The letters to drill, with their number as shown and why they are weak. */
+  keys: { label: string; value: string; reason: 'errors' | 'slow' | 'few' }[];
+  minutes: number;
+  start: () => void;
+  later: () => void;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
@@ -94,6 +109,8 @@ export function renderResult(root: HTMLElement, d: ResultData, onNext: () => voi
     }
     card.append(news);
   }
+
+  if (d.offer) card.append(offerBox(d.offer));
 
   const why = errorBox(d);
   if (why) card.append(why);
@@ -180,5 +197,36 @@ function errorBox(d: ResultData): HTMLElement | null {
     row.append(parts);
     box.append(row);
   }
+  return box;
+}
+
+/** The suggestion to drill only the blocking letters for a few minutes. */
+function offerBox(o: TargetOffer): HTMLElement {
+  const box = el('div', 'rc-offer');
+  const p = el('p');
+  const keys = el('span', 'gate-keys');
+  for (const k of o.keys) {
+    const c = el('span', `gate-key ${k.reason}`);
+    c.append(el('kbd', '', k.label));
+    if (k.value) c.append(el('small', '', k.value));
+    keys.append(c);
+  }
+  p.append(
+    el('b', 'rc-offer-lead', t('offer.lead')), ' ',
+    ...tNodes('offer.text', { n: o.stuck, next: o.next, count: o.keys.length, keys }),
+  );
+  const row = el('div', 'rc-offer-row');
+  const go = el('button', 'rc-offer-go');
+  go.type = 'button';
+  go.append(targetIcon(), t('offer.start', { count: o.keys.length, min: o.minutes }));
+  go.addEventListener('click', o.start);
+  const later = el('button', 'link-btn rc-offer-later', t('offer.later'));
+  later.type = 'button';
+  later.addEventListener('click', () => {
+    o.later();
+    box.remove();
+  });
+  row.append(go, later);
+  box.append(p, row);
   return box;
 }

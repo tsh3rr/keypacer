@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from './corpora/en';
 import { CAPITALS, DEFAULT_DRILL_PARAMS, initialCurriculum, tierTargetMs, unlockSteps, type CurriculumState } from './drill';
-import { learningPath, sessionPlan } from './path';
+import { learningPath, sessionPlan, weakLetters } from './path';
 import type { WeaknessModel } from './weakness';
 
 const CTX = { language: 'en', layout: 'qwerty-us' };
@@ -55,6 +55,16 @@ describe('learningPath gaps', () => {
     expect(path.gaps.map((g) => [g.step, g.reason])).toEqual([[d, 'errors'], [b, 'errors'], [a, 'slow'], [c, 'few']]);
     expect(path.gaps[0].errorRate).toBe(0.12);
     expect(path.gaps[2].targetMs).toBe(tierTargetMs(base.tier));
+  });
+
+  it('ranks letters for targeted practice: blocking ones first, then the closest to the bar', () => {
+    const [a, b, c, d] = base.unlocked;
+    const ranked = weakLetters(model({ [a]: { errorRate: 0.08 }, [b]: { errorRate: 0.04 }, [c]: { errorRate: 0.03 } }), base);
+    expect(ranked.map((w) => w.step).slice(0, 3)).toEqual([a, b, c]);
+    expect(ranked[0]).toMatchObject({ blocking: true, reason: 'errors' });
+    expect(ranked[1].blocking).toBe(false);
+    expect(ranked.map((w) => w.step)).toContain(d);
+    expect(ranked).toHaveLength(base.unlocked.length);
   });
 
   it('has no gaps when every key meets the bar', () => {

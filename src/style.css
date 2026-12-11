@@ -1195,3 +1195,121 @@ button.primary:active, .rc-go:active, .kb-key:active { transform: translateY(1px
 @media (prefers-reduced-motion: reduce) {
   .load-bar::before { width: 100%; animation: none; opacity: 0.8; }
 }
+
+/* --- Targeted practice ("Gezielt üben") --- */
+.target-icon { display: inline-grid; place-items: center; width: 15px; height: 15px; flex: none; }
+.target-icon svg { width: 100%; height: 100%; }
+
+/* In the "Until T" line: a quiet icon. On hover or keyboard focus a labelled pill opens from it to the
+   right, over the empty space, so the line itself never reflows under the pointer. */
+.gate-target {
+  position: relative; display: inline-grid; place-items: center; width: 24px; height: 22px; margin-left: 6px; padding: 0;
+  vertical-align: middle; border: 1px solid transparent; border-radius: var(--r-pill); background: transparent;
+  color: var(--muted); box-shadow: none; transition: color 0.12s ease-out;
+}
+.gate-target .target-icon { position: relative; z-index: 2; }
+.gate-target-label {
+  position: absolute; z-index: 1; left: -1px; top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
+  padding: 1px 11px 1px 26px; border: 1px solid var(--focus); border-radius: var(--r-pill); background: var(--focus-soft);
+  color: var(--focus); font-size: 13px; line-height: 20px; font-weight: 600; opacity: 0; transition: opacity 0.12s ease-out;
+}
+.drill-gate:hover .gate-target, .gate-target:focus-visible { color: var(--focus); }
+.gate-target:hover .gate-target-label, .gate-target:focus-visible .gate-target-label { opacity: 1; }
+.gate-target:focus-visible { outline: none; }
+@media (hover: none) {
+  .gate-target { color: var(--focus); border-color: oklch(0.85 0.08 332); background: var(--focus-soft); }
+}
+/* Out of the way while a drill is being typed. */
+.is-typing .gate-target { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .gate-target, .gate-target-label { transition: none; }
+}
+
+.pop-target {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.85rem; font-weight: 600;
+  border-color: var(--focus); color: var(--focus); background: var(--focus-soft);
+}
+
+/* The picker. */
+.target-pop {
+  position: absolute; z-index: 30; display: grid; gap: 4px; text-align: left; font-size: 14px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px 18px; box-shadow: var(--shadow);
+}
+.tp-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tp-head h2 { margin: 0; font-size: 17px; }
+.tp-sub { margin: 0 0 6px; color: var(--muted); line-height: 1.4; }
+.tp-label { margin-top: 8px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.tp-seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.tp-opt { padding: 5px 11px; border-radius: 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.tp-opt[aria-checked="true"] { background: var(--focus-soft); border-color: var(--focus); color: var(--focus); font-weight: 700; }
+.tp-list { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; margin-top: 2px; }
+.tp-list kbd { justify-self: start; }
+.tp-why { color: var(--muted); font-size: 13px; }
+.tp-val { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--fg); }
+.tp-val.errors { color: var(--error); }
+.tp-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.tp-meta { color: var(--muted); font-size: 13px; }
+.tp-go, .rc-offer-go {
+  display: inline-flex; align-items: center; gap: 7px; background: var(--focus); border-color: var(--focus); color: #fff; font-weight: 600;
+  box-shadow: inset 0 -3px 0 oklch(0.42 0.18 332), inset 0 1px 0 rgb(255 255 255 / .25);
+}
+.tp-go:hover, .rc-offer-go:hover { filter: brightness(1.06); }
+
+/* The bar shown instead of the coach bar during a block. */
+.target-bar {
+  display: inline-flex; align-items: center; gap: 12px; max-width: 100%; padding: 5px 6px 5px 14px; white-space: nowrap;
+  border: 1px solid var(--focus); border-radius: var(--r-pill); background: var(--focus-soft); color: var(--fg); font-size: 14px;
+}
+.tb-name { display: inline-flex; align-items: center; gap: 6px; color: var(--focus); }
+.tb-letters { font-family: var(--mono); font-weight: 600; }
+.tb-dots { display: inline-flex; gap: 4px; }
+.tb-dots i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in oklch, var(--focus) 28%, transparent); }
+.tb-dots i.done { background: var(--focus); }
+.tb-dots i.current { background: var(--panel); box-shadow: inset 0 0 0 2px var(--focus); }
+.tb-step { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tb-end { padding: 3px 11px; border-radius: var(--r-pill); font-size: 13px; color: var(--muted); background: var(--panel); }
+@media (max-width: 560px) {
+  .target-bar { gap: 8px; font-size: 13px; padding-left: 10px; }
+  .tb-dots { display: none; }
+}
+
+/* The live line during a block. */
+.tl-lead { margin-right: 4px; }
+.drill-gate .tl-key { margin: 2px 3px; vertical-align: middle; }
+.tl-key small { white-space: nowrap; }
+.tl-key small.ok { color: var(--accent); }
+
+/* The suggestion on the result card. */
+.rc-offer { padding: 14px 16px; border-radius: 12px; background: var(--focus-soft); border: 1px solid oklch(0.85 0.08 332); line-height: 1.5; }
+.rc-offer p { margin: 0; }
+.rc-offer-lead { color: var(--focus); }
+.rc-offer .gate-key { background: var(--panel); }
+.rc-offer .gate-key.errors small { color: var(--error); }
+.rc-offer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+
+/* The summary at the end of a block. */
+.ts-check { background: var(--focus); }
+.ts-check .target-icon { width: 16px; height: 16px; }
+.ts-sub { margin: -4px 0 0; color: var(--muted); }
+.ts-rows { display: grid; grid-template-columns: auto minmax(80px, 1fr) auto auto; gap: 12px 14px; align-items: center; }
+.ts-track { position: relative; height: 10px; border-radius: 6px; background: var(--surface-2); }
+.ts-was { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--heat-1); }
+.ts-now { position: absolute; top: 2px; bottom: 2px; left: 0; border-radius: 6px; background: var(--error); }
+.ts-now.ok { background: var(--accent); }
+.ts-goal { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--fg); opacity: 0.55; }
+.ts-n { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.ts-n b { color: var(--fg); }
+.ts-st { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: var(--r-pill); white-space: nowrap; }
+.ts-st.ok { background: var(--accent-soft); color: var(--accent); }
+.ts-st.no { background: var(--error-soft); color: var(--error); }
+.ts-legend { margin: 0; font-size: 12px; color: var(--muted); }
+.ts-note { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); line-height: 1.45; }
+.ts-again { margin-top: 10px; }
+@media (max-width: 560px) {
+  .ts-rows { grid-template-columns: auto 1fr auto; }
+  .ts-st { grid-column: 2 / -1; justify-self: start; margin-top: -8px; }
+}
+.tp-list kbd, .ts-rows kbd {
+  justify-self: start; min-width: 1.9em; text-align: center; font-family: var(--mono); font-size: 13px; font-weight: 700; padding: 1px 7px;
+  border-radius: 6px; background: var(--panel); color: var(--fg); border: 1px solid var(--border); box-shadow: var(--key-edge);
+}

@@ -1,4 +1,5 @@
 import { pct, pctBar, t, tNodes } from './i18n';
+import { targetIcon } from './targetView';
 
 /**
  * What holds up the next unlock, in plain numbers: which keys need fewer
@@ -77,7 +78,7 @@ export function gateParts(g: GateData, limit = Infinity): HTMLElement[] {
 }
 
 /** The line above the practice text: what the next unlock waits on. */
-export function renderGateLine(root: HTMLElement, g: GateData | null): void {
+export function renderGateLine(root: HTMLElement, g: GateData | null, onTarget?: (button: HTMLElement) => void): void {
   if (!g || gateEmpty(g)) {
     root.hidden = true;
     root.replaceChildren();
@@ -85,4 +86,17 @@ export function renderGateLine(root: HTMLElement, g: GateData | null): void {
   }
   root.hidden = false;
   root.replaceChildren(el('b', 'gate-lead', t('gate.lead', { next: g.next })), ...gateParts(g, 3));
+  if (onTarget) {
+    // A quiet icon that grows into a labelled button on hover or keyboard focus; tap works too.
+    const b = el('button', 'gate-target');
+    b.type = 'button';
+    b.title = t('target.gateTitle');
+    b.setAttribute('aria-label', t('target.gateButton'));
+    b.append(targetIcon(), el('span', 'gate-target-label', t('target.gateButton')));
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onTarget(b);
+    });
+    root.append(b);
+  }
 }

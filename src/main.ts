@@ -6,7 +6,7 @@ import { DEFAULT_LANGUAGE, availableLanguages, getCorpus, guessLanguage, loadCor
 import { clearCurriculum, hasAnyCurriculum, loadCurriculum, saveCurriculum } from './curriculum-store';
 import {
   CAPITALS, DEFAULT_DRILL_PARAMS, activeHotKeys, afterDrill, blockingKeys, drillFeedback, drillResult, initialCurriculum, isNewSession, meetsBar, modelOptions, needsShift,
-  nextDrill, nextKind, sentencesReady, tierWpm, unlockSteps, unlockTargetMs,
+  nextDrill, nextKind, offerTarget, sentencesReady, snoozeTarget, stepStats, barGap, targetDrill, tierWpm, unlockSteps, unlockTargetMs,
   type CurriculumChange, type CurriculumState, type Drill, type ItemChange,
 } from './drill';
 import { firstAttempts, loadWeaknessModel, type WeaknessModel } from './weakness';
@@ -15,7 +15,11 @@ import {
 } from './layouts';
 import { FingerGuide } from './fingerGuide';
 import { DEFAULT_FATIGUE_PARAMS, FatigueTracker, type FatigueSignal } from './fatigue';
-import { learningPath, sessionPlan, type PathSummary, type StageId } from './path';
+import { learningPath, sessionPlan, weakLetters, type PathSummary, type StageId } from './path';
+import {
+  TargetPicker, chosenLetters, defaultChoice, letterValue, renderTargetBar, renderTargetLive, renderTargetSummary,
+  type LiveRow, type SummaryRow, type TargetLetter,
+} from './targetView';
 import { renderGateLine, type GateData } from './gateView';
 import { renderProgress, revealSection, type ProgressSection, type Range } from './progressView';
 import { periodTotals, sessionSummaries, startOfWeek, weakest } from './progress';
@@ -26,7 +30,7 @@ import {
   planDue, saveFreshSeen, saveGoal, saveMastered, savePlan, savePlanSeen, type FreshStart,
 } from './goals';
 import { CoachBar, type CoachData } from './coachView';
-import { renderResult, type Tone } from './resultCard';
+import { renderResult, type TargetOffer, type Tone } from './resultCard';
 import { extrasStage } from './extrasTest';
 import { Onboarding } from './onboarding';
 import { takeLandingTest } from './handoff';
@@ -293,8 +297,10 @@ function nowData(): CoachData['now'] {
 
 function renderStats(): void {
   // Once the drill is done, finishDrill writes the summary.
+  practiceView.classList.toggle('is-typing', drillEvents.length > 0 && !session.done);
   if (session.done) return;
   coach.updateNow(nowData());
+  if (targetBlock) renderTargetLive(drillGateEl, targetLive(targetBlock));
 }
 
 function flashError(): void {
@@ -315,7 +321,7 @@ let lastCode: string | null = null;
 inputEl.addEventListener('keydown', (e) => {
   // Esc skips the drill, unless it is closing a bubble, menu or the settings first.
   if (e.key === 'Escape' && !coach.isOpen && menus.every((m) => m.menu.hidden) && drawer.hidden) {
-    if (!session.done && !finishing) startDrill('core').catch((err) => console.error('Failed to start drill', err));
+    if (!session.done && !finishing) startDrill(targetBlock ? 'target' : 'core').catch((err) => console.error('Failed to start drill', err));
     return;
   }
   if (e.key === 'Enter') {
@@ -380,7 +386,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 $('new-text').addEventListener('click', () => {
-  if (!finishing) startDrill('core').catch((err) => console.error('Failed to start drill', err));
+  if (!finishing) startDrill(targetBlock ? 'target' : 'core').catch((err) => console.error('Failed to start drill', err));
 });
 
 // --- Drills ---
@@ -471,7 +477,9 @@ function renderDrillBar(): void {
 const stageName = (id: StageId) => t(`stage.${id}`);
 /** A drill in the round; core drills are numbered ("Drill 2"). */
 interface RoundStep { kind: Drill['kind']; n: number }
-const stepName = (step: RoundStep) => (step.kind === 'core' && step.n > 0 ? t('plan.coreN', { n: step.n }) : t(`plan.${step.kind}`));
+const stepName = (step: RoundStep) =>
+  step.kind === 'target' ? t('target.drillName', { n: step.n, total: DEFAULT_DRILL_PARAMS.targetDrills })
+  : step.kind === 'core' && step.n > 0 ? t('plan.coreN', { n: step.n }) : t(`plan.${step.kind}`);
 /** Whether this session opened with a warm-up, so the round shows it. */
 let warmedUp = false;
 /** The drill in the round that is being typed, or that Enter starts once it is done. */
@@ -483,6 +491,7 @@ const coach = new CoachBar(
   (section) => showView('progress', section),
   () => inputEl.focus(),
   () => openExtrasTest(),
+  (anchor) => openTargetPicker(anchor),
 );
 /** The last path summary the coach showed; the Progress page repeats it in its path card. */
 let coachPath: CoachData['path'] | null = null;
@@ -532,10 +541,14 @@ function renderCoach(): void {
   }
   const current = path.stages.find((st) => st.state === 'current') ?? path.stages[path.stages.length - 1];
   gate = gateData(path);
-  renderGateLine(drillGateEl, gate);
+  const canTarget = path.letters > 0 && model !== null;
+  if (targetBlock) renderTargetLive(drillGateEl, targetLive(targetBlock));
+  else renderGateLine(drillGateEl, gate, canTarget && path.blocking.length > 0 ? (b) => openTargetPicker(b) : undefined);
+  renderTargetMode();
 
-  // Once a drill is done, the round shows the one Enter starts next.
-  const kind = session.done ? nextKind(curriculum, drill.kind, { sentences: path.sentencesOpen }) : drill.kind;
+  // Once a drill is done, the round shows the one Enter starts next; targeted practice sits outside the round.
+  const shownKind = drill.kind === 'target' ? 'core' : drill.kind;
+  const kind = session.done ? nextKind(curriculum, shownKind, { sentences: path.sentencesOpen }) : shownKind;
   const plan = sessionPlan(curriculum, kind, { warmedUp, sentencesOpen: path.sentencesOpen });
   const focus = curriculum.focusKey === null ? t('round.newestKey') : keyCap(curriculum.focusKey);
   const about = t(`round.about.${kind}`, { focus });
@@ -543,7 +556,7 @@ function renderCoach(): void {
   const rounds = plan.map((step) => ({ kind: step.kind, n: step.kind === 'core' ? ++core : 0 }));
   const steps = plan.map((step, i) => ({ name: stepName(rounds[i]), state: step.state }));
   const at = Math.max(0, plan.findIndex((step) => step.state === 'current'));
-  roundStep = rounds[at];
+  roundStep = targetBlock ? { kind: 'target', n: Math.min(targetBlock.done + 1, targetBlock.total) } : rounds[at];
   const currentStep = steps[at];
   const sentenceNote = plan.some((step) => step.kind === 'sentence' && step.state === 'locked')
     ? ' ' + t('round.sentencesLocked', { need: path.sentenceLetters, have: path.letters }) : '';
@@ -556,9 +569,10 @@ function renderCoach(): void {
     stages: path.stages.map((st) => ({ name: stageName(st.id), done: st.done, total: st.total, state: st.state })),
     about: nextTip,
     test: extrasLabel(),
+    target: canTarget && !targetBlock ? t('target.pathButton') : null,
   };
   // Name the drill's target keys above the text; a finished drill's next targets are not known yet.
-  const leans = session.done || kind === 'warmup' || kind === 'sentence'
+  const leans = session.done || kind === 'warmup' || kind === 'sentence' || targetBlock
     ? [] : drill.targets.filter((k) => [...k].length === 1).slice(0, 3);
   // Hidden but kept in the layout, so the text below does not jump between drills.
   drillFocusEl.classList.toggle('is-empty', leans.length === 0);
@@ -566,6 +580,13 @@ function renderCoach(): void {
   keysEl.className = 'focus-keys';
   for (const k of leans) keysEl.append(Object.assign(document.createElement('kbd'), { textContent: keyCap(k) }));
   drillFocusEl.replaceChildren(...tNodes('practice.leansOn', { keys: keysEl }));
+  if (targetBlock) {
+    const keys = document.createElement('span');
+    keys.className = 'focus-keys';
+    for (const l of targetBlock.letters) keys.append(Object.assign(document.createElement('kbd'), { textContent: l.label }));
+    drillFocusEl.classList.remove('is-empty');
+    drillFocusEl.replaceChildren(...tNodes('target.focusLine', { keys }));
+  }
   coach.update({
     path: coachPath,
     round: {
@@ -590,15 +611,27 @@ function renderCoach(): void {
 async function startDrill(kind?: Drill['kind']): Promise<void> {
   const state = await currentCurriculum();
   const newSession = isNewSession(lastDrillAt, Date.now());
-  if (newSession) warmedUp = false;
-  kind ??= nextKind(state, drill?.kind ?? null, { newSession, sentences: sentencesReady(state, corpus()) });
+  if (newSession) {
+    warmedUp = false;
+    offeredTarget = false;
+  }
+  // Another kind, another language or layout, or going on from its summary ends a targeted-practice block.
+  if (targetBlock && (targetBlock.done >= targetBlock.total || (kind !== undefined && kind !== 'target') || targetBlock.language !== context.language || targetBlock.layout !== context.layout)) {
+    targetBlock = null;
+  }
+  if (kind === 'target' && !targetBlock) kind = undefined;
+  if (targetBlock) kind = 'target';
+  const lastKind = drill?.kind === 'target' ? 'core' : drill?.kind ?? null;
+  kind ??= nextKind(state, lastKind, { newSession, sentences: sentencesReady(state, corpus()) });
   if (kind === 'warmup') warmedUp = true;
-  slowOnPurpose = state.recovery;
+  slowOnPurpose = state.recovery || kind === 'target';
   hideBreakCard();
   model = await buildModel(state);
   knownKeys = new Set(model.keys.filter((k) => meetsBar(k, state)).map((k) => k.item));
   slipAt = -1;
-  drill = nextDrill(model, state, corpus(), kind, Date.now() >>> 0);
+  drill = targetBlock
+    ? targetDrill(model, state, corpus(), targetBlock.letters.map((l) => l.step), Date.now() >>> 0)
+    : nextDrill(model, state, corpus(), kind, Date.now() >>> 0);
   session = new TypingSession(drill.text, context);
   drillEvents = [];
   pendingWrites = [];
@@ -709,6 +742,8 @@ async function finishDrill(): Promise<void> {
     const misses = drillMisses(drillEvents);
     /** Whether the curriculum moved on with this drill, so the unlock line fits it. */
     let counted = false;
+    /** Targeted practice, when the learner has been stuck long enough to suggest it. */
+    let offer: TargetOffer | null = null;
     // Kept so a switch of interface language can redraw the card in the new language.
     const show = (
       changes: CurriculumChange[], improved: ItemChange[], slipped: ItemChange[], next: RoundStep | null, extra: Milestone[] = [],
@@ -724,6 +759,7 @@ async function finishDrill(): Promise<void> {
         misses, gate: counted ? gate : null, maxError: DEFAULT_DRILL_PARAMS.unlockMaxErrorRate,
         // Only once the curriculum took this drill in, so the keys match what the next drill leans on.
         hotNext: counted && curriculum ? activeHotKeys(curriculum).filter((h) => h.heat >= 0.5).map((h) => keyCap(h.key)) : [],
+        offer,
       }, () => {
         if (!finishing && breakEndsAt === null) startDrill().catch((err) => console.error('Failed to start drill', err));
       });
@@ -748,10 +784,24 @@ async function finishDrill(): Promise<void> {
     saveCurriculum(state);
     model = after;
 
+    if (targetBlock && finished.kind === 'target') {
+      targetBlock.done++;
+      targetBlock.events.push(...drillEvents);
+      const unlock = changes.find((c) => c.type === 'unlock');
+      if (unlock) targetBlock.unlocked = unlock.key;
+      if (targetBlock.done >= targetBlock.total) {
+        renderDrillBar();
+        showTargetSummary();
+        account.push().catch((err) => console.error('Sync failed', err));
+        return;
+      }
+    }
+
     const { improved, slipped } = before ? drillFeedback(before, after, finished) : { improved: [], slipped: [] };
     const extra = await milestones(before, after, state, changes, drillEvents[0]?.sessionId);
     renderDrillBar();
     counted = true;
+    if (finished.kind === 'core') offer = targetOffer(state, () => { offer = null; });
     show(changes, improved, slipped, roundStep, extra);
     account.push().catch((err) => console.error('Sync failed', err));
     if (account.inBuddyGroup) buddyDeps.stats().then((st) => account.publishBuddyStats(st)).catch((err) => console.error('Failed to update buddies', err));
@@ -760,6 +810,185 @@ async function finishDrill(): Promise<void> {
   } finally {
     finishing = false;
   }
+}
+
+// --- Targeted practice ("Gezielt üben") ---
+//
+// A short block of drills on only a few weak letters, by default the ones
+// holding up the next unlock. Started from the icon in the "Until T" line,
+// the path bubble, or the suggestion on the result card after
+// `targetSuggestDrills` core drills without an unlock. Its keystrokes count
+// like any others, so the next step can unlock during the block. At the end,
+// each letter before and after, then back to the usual drills.
+
+interface TargetBlock {
+  letters: TargetLetter[];
+  language: string;
+  layout: string;
+  done: number;
+  total: number;
+  startedAt: number;
+  /** The block's keystrokes so far, finished drills only. */
+  events: KeystrokeEvent[];
+  /** A step unlocked during the block. */
+  unlocked: string | null;
+}
+
+let targetBlock: TargetBlock | null = null;
+/** The suggestion shows at most once per session. */
+let offeredTarget = false;
+
+const targetBar = $('target-bar');
+const coachBarEl = document.querySelector<HTMLElement>('.coach-bar')!;
+const targetPicker = new TargetPicker($('target-pop'), (letters) => startTarget(letters), () => inputEl.focus());
+
+/** Every unlocked letter as the picker shows it, weakest first. */
+function targetLetters(): TargetLetter[] {
+  if (!model || !curriculum) return [];
+  return weakLetters(model, curriculum).map((w) => ({
+    step: w.step, label: keyCap(w.step), reason: w.reason, errorRate: w.errorRate, latencyMs: w.latencyMs,
+    targetMs: w.targetMs, maxErrorRate: w.maxErrorRate, blocking: w.blocking,
+  }));
+}
+
+const targetMinutes = () => Math.max(1, Math.round((DEFAULT_DRILL_PARAMS.targetDrills * DEFAULT_DRILL_PARAMS.targetSeconds) / 60));
+
+function openTargetPicker(anchor: HTMLElement | null): void {
+  if (!curriculum) return;
+  const letters = targetLetters();
+  if (letters.length === 0) return;
+  const next = unlockSteps(corpus(), context.layout).find((k) => !curriculum!.unlocked.includes(k));
+  targetPicker.open({
+    letters,
+    next: next === undefined ? null : next === CAPITALS ? stageName('capitals') : keyCap(next),
+    choice: defaultChoice(letters),
+    maxLetters: DEFAULT_DRILL_PARAMS.targetMaxLetters,
+    drills: DEFAULT_DRILL_PARAMS.targetDrills,
+    minutes: targetMinutes(),
+  }, anchor);
+}
+
+function startTarget(letters: TargetLetter[]): void {
+  if (!curriculum || letters.length === 0 || finishing) return;
+  // Doing a block counts as taking up the suggestion: it waits another round of drills.
+  curriculum = snoozeTarget(curriculum);
+  saveCurriculum(curriculum);
+  targetBlock = {
+    letters, language: context.language, layout: context.layout,
+    done: 0, total: DEFAULT_DRILL_PARAMS.targetDrills, startedAt: Date.now(), events: [], unlocked: null,
+  };
+  startDrill('target').catch((err) => console.error('Failed to start drill', err));
+}
+
+/** Ends the block: with drills done, its summary; otherwise straight back to the usual drills. */
+function endTarget(): void {
+  if (!targetBlock || finishing) return;
+  if (targetBlock.done > 0) {
+    showTargetSummary();
+    return;
+  }
+  targetBlock = null;
+  startDrill().catch((err) => console.error('Failed to start drill', err));
+}
+
+/** The coach bar, or the block's own bar while a block runs. */
+function renderTargetMode(): void {
+  coachBarEl.hidden = targetBlock !== null;
+  if (!targetBlock) {
+    targetBar.hidden = true;
+    return;
+  }
+  const finished = targetBlock.done >= targetBlock.total;
+  renderTargetBar(targetBar, {
+    letters: targetBlock.letters.map((l) => l.label), done: targetBlock.done, total: targetBlock.total, finished,
+  }, finished ? null : endTarget);
+}
+
+/** Each letter's number before the block, and in the block so far (enough tries only). */
+function targetLive(block: TargetBlock): LiveRow[] {
+  const attempts = firstAttempts([...block.events, ...drillEvents]);
+  return block.letters.map((l) => {
+    const mine = attempts.filter((a) => a.expected === l.step);
+    const before = letterValue(l) || letterValue({ ...l, reason: 'errors' });
+    if (l.reason === 'slow') {
+      const ms = mine.flatMap((a) => (a.logLatency === null ? [] : [Math.exp(a.logLatency)])).sort((a, b) => a - b);
+      if (ms.length < 5) return { label: l.label, before, now: null, ok: false };
+      const median = ms[Math.floor(ms.length / 2)];
+      return { label: l.label, before, now: t('gate.ms', { ms: Math.round(median) }), ok: median <= l.targetMs };
+    }
+    if (mine.length < 5) return { label: l.label, before, now: null, ok: false };
+    const r = mine.filter((a) => a.error).length / mine.length;
+    return { label: l.label, before, now: letterValue({ reason: 'errors', errorRate: r, latencyMs: 0 }), ok: r <= l.maxErrorRate };
+  });
+}
+
+function showTargetSummary(): void {
+  const block = targetBlock;
+  if (!block || !model || !curriculum) return;
+  const state = curriculum;
+  const rows: SummaryRow[] = block.letters.map((l) => {
+    const stats = stepStats(model!, l.step, state);
+    const gap = barGap(stats, state);
+    const slow = l.reason === 'slow';
+    return {
+      label: l.label,
+      reason: l.reason,
+      before: slow ? l.latencyMs : l.errorRate,
+      after: slow ? stats?.latencyMs ?? l.latencyMs : stats?.errorRate ?? l.errorRate,
+      goal: slow ? gap.targetMs : gap.maxErrorRate,
+      met: !gap.errors && !gap.slow,
+    };
+  });
+  const path = learningPath(state, corpus(), model);
+  const remaining = path.blocking.filter((k) => /^\p{L}$/u.test(k));
+  const notMet = block.letters.filter((_, i) => !rows[i].met);
+  const drills = block.done;
+  // Shown as finished until the learner goes on; Enter or any start then leaves the block.
+  block.done = block.total;
+  renderTargetMode();
+  drillGateEl.hidden = true;
+  drillFocusEl.classList.add('is-empty');
+  accountNudge.hidden = true;
+  const again = notMet.length > 0 ? () => startTarget(notMet) : null;
+  redrawResult = () => renderTargetSummary(resultEl, {
+    rows,
+    drills,
+    seconds: (Date.now() - block.startedAt) / 1000,
+    unlocked: block.unlocked === null ? null : block.unlocked === CAPITALS ? stageName('capitals') : keyCap(block.unlocked),
+    next: path.next === null ? null : path.next === CAPITALS ? stageName('capitals') : keyCap(path.next),
+    remaining: remaining.map(keyCap),
+  }, again, t('target.again', { keys: notMet.map((l) => l.label).join(' ') }), () => {
+    if (finishing) return;
+    targetBlock = null;
+    startDrill().catch((err) => console.error('Failed to start drill', err));
+  });
+  redrawResult();
+  practiceView.classList.add('showing-result');
+  // Ended mid-drill: that drill is dropped, and Enter goes on as after a finished one.
+  if (!session.done) session = new TypingSession('', context);
+}
+
+/** The suggestion for the result card, when the learner has been stuck long enough; null otherwise. */
+function targetOffer(state: CurriculumState, clear: () => void): TargetOffer | null {
+  if (targetBlock || offeredTarget || !model || !offerTarget(state)) return null;
+  const letters = targetLetters();
+  const picked = chosenLetters(letters, 'blocking', DEFAULT_DRILL_PARAMS.targetMaxLetters);
+  const next = unlockSteps(corpus(), context.layout).find((k) => !state.unlocked.includes(k));
+  if (picked.length === 0 || next === undefined) return null;
+  offeredTarget = true;
+  return {
+    stuck: state.blockedDrills,
+    next: next === CAPITALS ? stageName('capitals') : keyCap(next),
+    keys: picked.map((l) => ({ label: l.label, value: letterValue(l), reason: l.reason })),
+    minutes: targetMinutes(),
+    start: () => startTarget(picked),
+    later: () => {
+      clear();
+      if (!curriculum) return;
+      curriculum = snoozeTarget(curriculum);
+      saveCurriculum(curriculum);
+    },
+  };
 }
 
 // Unlocks every letter, capital, mark and digit at once, keeping the level; the drills then work on whatever is weak.

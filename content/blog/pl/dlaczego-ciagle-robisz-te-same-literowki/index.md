@@ -1,14 +1,13 @@
 ---
 title: Dlaczego ciągle robisz te same literówki
 description: Literówki mają swoje wzorce, od sąsiedniego klawisza po zamienione litery. Co wie o nich nauka i jak je celowo wyeliminować.
-updated: 2026-10-29
+updated: 2026-12-16
 topic: method
 cover: cover.jpg
 coverAlt: Klawisze d, e oraz i, e zaznaczone na czerwono, strzałka pokazuje, że e oraz i zostały zamienione
 translation: tippfehler-muster
 translatedFrom: de
 order: 14
-draft: true
 ---
 
 Literówki nie są przypadkiem. Prawie każdy robi wciąż te same: „nei” zamiast „nie”, „r” zamiast „e”, zgubioną literę w „zz” czy „nn”. Nauka zna te wzorce od dziesięcioleci. Powstają, bo palce źle nauczyły się pewnych ruchów albo mylą je w pośpiechu. Dobra wiadomość: to, co ma wzorzec, da się celowo przećwiczyć.

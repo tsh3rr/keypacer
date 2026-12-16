@@ -1,14 +1,13 @@
 ---
 title: Why you keep making the same typos
 description: Typos follow patterns, from neighbouring keys to swapped letters. What research knows about them and how to train them away on purpose.
-updated: 2026-10-29
+updated: 2026-12-16
 topic: method
 cover: cover.jpg
 coverAlt: The keys t, e and h, the e marked in red, an arrow shows that e and h were swapped
 translation: tippfehler-muster
 translatedFrom: de
 order: 14
-draft: true
 ---
 
 Typos are not random. Almost everyone makes the same ones again and again: "teh" instead of "the", an "r" instead of an "e", a missing letter in a double "ll". Research has known these patterns for decades. They come about because your fingers have learned certain movements wrongly or mix them up under time pressure. The good news: anything that follows a pattern can be practised on purpose.

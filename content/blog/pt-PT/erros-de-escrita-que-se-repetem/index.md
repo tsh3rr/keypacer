@@ -1,14 +1,13 @@
 ---
 title: Porque é que dás sempre os mesmos erros ao escrever no teclado
 description: Os erros de escrita seguem padrões, da tecla vizinha às letras trocadas. O que a investigação sabe sobre eles e como os eliminar de forma dirigida.
-updated: 2026-10-29
+updated: 2026-12-16
 topic: method
 cover: cover.jpg
 coverAlt: As teclas d, e e i, o e marcado a vermelho, uma seta mostra que o e e o i foram trocados
 translation: tippfehler-muster
 translatedFrom: de
 order: 14
-draft: true
 ---
 
 Os erros ao escrever no teclado não são por acaso. Quase toda a gente dá os mesmos, uma e outra vez: "qeu" em vez de "que", um "r" em vez de um "e", uma letra que desaparece em "rr" ou "ss". A investigação conhece estes padrões há décadas. Surgem porque os dedos aprenderam mal certos movimentos ou os confundem com a pressa. A boa notícia: o que segue um padrão pode ser treinado de propósito.

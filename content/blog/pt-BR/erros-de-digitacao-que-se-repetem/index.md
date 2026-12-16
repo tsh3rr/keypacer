@@ -1,14 +1,13 @@
 ---
 title: Por que você comete sempre os mesmos erros de digitação
 description: Erros de digitação seguem padrões, da tecla vizinha às letras trocadas. O que a pesquisa sabe sobre eles e como eliminá-los de forma direcionada.
-updated: 2026-10-29
+updated: 2026-12-16
 topic: method
 cover: cover.jpg
 coverAlt: As teclas d, e e i, o e marcado em vermelho, uma seta mostra que o e e o i foram trocados
 translation: tippfehler-muster
 translatedFrom: de
 order: 14
-draft: true
 ---
 
 Erros de digitação não são por acaso. Quase todo mundo comete os mesmos, de novo e de novo: "qeu" em vez de "que", um "r" no lugar de um "e", uma letra que some em "rr" ou "ss". A pesquisa conhece esses padrões há décadas. Eles surgem porque os dedos aprenderam certos movimentos de forma errada ou os confundem na pressa. A boa notícia: o que segue um padrão pode ser treinado de propósito.

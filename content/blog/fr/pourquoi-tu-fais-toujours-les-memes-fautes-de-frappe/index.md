@@ -1,14 +1,13 @@
 ---
 title: Pourquoi tu fais toujours les mêmes fautes de frappe
 description: Les fautes de frappe suivent des schémas, de la touche voisine aux lettres inversées. Ce qu'en dit la recherche et comment les corriger de façon ciblée.
-updated: 2026-10-29
+updated: 2026-12-16
 topic: method
 cover: cover.jpg
 coverAlt: Les touches d, e et i, le e marqué en rouge, une flèche montre que le e et le i ont été inversés
 translation: tippfehler-muster
 translatedFrom: de
 order: 14
-draft: true
 ---
 
 Les fautes de frappe ne sont pas le fruit du hasard. Presque tout le monde fait les mêmes, encore et encore : « els » au lieu de « les », un « r » au lieu d'un « e », une lettre qui saute dans « ss » ou « mm ». La recherche connaît ces schémas depuis des décennies. Ils apparaissent parce que les doigts ont mal appris certains mouvements ou les confondent sous la pression du temps. La bonne nouvelle : ce qui suit un schéma peut s'entraîner de façon ciblée.

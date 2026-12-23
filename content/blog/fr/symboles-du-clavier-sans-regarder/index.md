@@ -1,14 +1,13 @@
 ---
 title: "Symboles du clavier AZERTY : taper @, €, #, {} et [] sans regarder"
 description: "Où se trouvent @, €, #, crochets, accolades et barre verticale sur le clavier AZERTY, quel doigt les tape et comment les apprendre sans regarder."
-updated: 2026-10-29
+updated: 2026-12-23
 topic: keyboard
 cover: cover.jpg
 coverAlt: Une touche AltGr orange, un signe plus et à côté des touches avec @, €, { et }
 translation: sonderzeichen
 translatedFrom: de
 order: 13
-draft: true
 ---
 
 Sur un clavier AZERTY français, l'arobase se tape avec <kbd>AltGr</kbd> + <kbd>à</kbd> (la touche du 0). L'euro s'obtient avec <kbd>AltGr</kbd> + <kbd>E</kbd>, le dièse avec <kbd>AltGr</kbd> + <kbd>"</kbd> (la touche du 3) et les accolades avec <kbd>AltGr</kbd> + <kbd>'</kbd> et <kbd>AltGr</kbd> + <kbd>=</kbd>. Sur Mac, la plupart de ces symboles sont ailleurs et passent par la touche Option <kbd>⌥</kbd>.

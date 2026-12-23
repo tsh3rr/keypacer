@@ -1,14 +1,13 @@
 ---
 title: "Symbols on the keyboard: type @, #, {}, [] and | without looking"
 description: "Where @, #, brackets, backslash and pipe sit on US and UK keyboards, which finger types them, and how to learn them without looking down."
-updated: 2026-10-29
+updated: 2026-12-23
 topic: keyboard
 cover: cover.jpg
 coverAlt: "An orange Shift key, a plus sign and keys with @, #, { and } next to it"
 translation: sonderzeichen
 translatedFrom: de
 order: 13
-draft: true
 ---
 
 On a US keyboard you type the @ sign with <kbd>Shift</kbd> + <kbd>2</kbd>, the hash with <kbd>Shift</kbd> + <kbd>3</kbd> and curly braces with <kbd>Shift</kbd> + <kbd>[</kbd> and <kbd>Shift</kbd> + <kbd>]</kbd>. On a UK keyboard some of them move: there the @ is <kbd>Shift</kbd> + <kbd>'</kbd>. On a Mac with a US layout, the symbols sit in the same places.

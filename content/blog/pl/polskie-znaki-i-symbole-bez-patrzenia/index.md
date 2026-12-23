@@ -1,14 +1,13 @@
 ---
 title: "Polskie znaki i symbole na klawiaturze: ą, ę, ł, @ i {} bez patrzenia"
 description: "Jak pisać ą, ę, ł, ś i inne polskie znaki z AltGr, gdzie są @, #, nawiasy i pionowa kreska, którym palcem je wciskać i jak nauczyć się ich bez patrzenia."
-updated: 2026-10-29
+updated: 2026-12-23
 topic: keyboard
 cover: cover.jpg
 coverAlt: Pomarańczowy klawisz AltGr, znak plus, a obok klawisze z ą, ę, ł i ż
 translation: sonderzeichen
 translatedFrom: de
 order: 13
-draft: true
 ---
 
 Na polskiej klawiaturze (układ „Polski programisty”) polskie litery piszesz z prawym <kbd>Alt</kbd>, czyli <kbd>AltGr</kbd>: <kbd>AltGr</kbd> + <kbd>A</kbd> daje ą, <kbd>AltGr</kbd> + <kbd>L</kbd> daje ł, <kbd>AltGr</kbd> + <kbd>X</kbd> daje ź, a <kbd>AltGr</kbd> + <kbd>Z</kbd> daje ż. Symbole takie jak @, # i nawiasy klamrowe są tam, gdzie na klawiaturze amerykańskiej: @ to <kbd>Shift</kbd> + <kbd>2</kbd>, a { i } to <kbd>Shift</kbd> + <kbd>[</kbd> i <kbd>]</kbd>.

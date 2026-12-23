@@ -1,14 +1,13 @@
 ---
 title: "Simboli della tastiera italiana: scrivere @, #, €, [] e {} senza guardare"
 description: "Dove si trovano @, #, €, parentesi quadre e graffe sulla tastiera italiana, quale dito li scrive e come impararli senza guardare."
-updated: 2026-10-29
+updated: 2026-12-23
 topic: keyboard
 cover: cover.jpg
 coverAlt: Un tasto AltGr arancione, un segno più e accanto tasti con @, €, { e }
 translation: sonderzeichen
 translatedFrom: de
 order: 13
-draft: true
 ---
 
 Sulla tastiera italiana la chiocciola si scrive con <kbd>AltGr</kbd> + <kbd>ò</kbd> e il cancelletto con <kbd>AltGr</kbd> + <kbd>à</kbd>. L'euro si ottiene con <kbd>AltGr</kbd> + <kbd>E</kbd>, le parentesi quadre con <kbd>AltGr</kbd> + <kbd>è</kbd> e <kbd>AltGr</kbd> + <kbd>+</kbd>, e le graffe aggiungendo anche Maiusc. Su Mac molti simboli stanno altrove e si usano con il tasto Opzione <kbd>⌥</kbd>.

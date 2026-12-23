@@ -1,14 +1,13 @@
 ---
 title: "Símbolos del teclado: escribe @, €, #, {} y [] sin mirar"
 description: "Dónde están @, €, #, corchetes, llaves y la barra vertical en el teclado español, qué dedo los escribe y cómo aprenderlos sin mirar."
-updated: 2026-10-29
+updated: 2026-12-23
 topic: keyboard
 cover: cover.jpg
 coverAlt: Una tecla AltGr naranja, un signo más y al lado teclas con @, €, { y }
 translation: sonderzeichen
 translatedFrom: de
 order: 13
-draft: true
 ---
 
 En un teclado español la arroba se escribe con <kbd>AltGr</kbd> + <kbd>2</kbd>. El euro va con <kbd>AltGr</kbd> + <kbd>E</kbd> y la almohadilla con <kbd>AltGr</kbd> + <kbd>3</kbd>. Las llaves están a la derecha, en las teclas de los acentos y la ç. En el teclado latinoamericano la arroba se escribe con <kbd>AltGr</kbd> + <kbd>Q</kbd>, y en Mac varios símbolos están en otro sitio y se usan con la tecla Opción <kbd>⌥</kbd>.

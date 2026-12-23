@@ -17,9 +17,10 @@ import { FingerGuide } from './fingerGuide';
 import { DEFAULT_FATIGUE_PARAMS, FatigueTracker, type FatigueSignal } from './fatigue';
 import { learningPath, sessionPlan, weakLetters, type PathSummary, type StageId } from './path';
 import {
-  TargetPicker, chosenLetters, defaultChoice, letterValue, renderTargetBar, renderTargetLive, renderTargetSummary,
-  type LiveRow, type SummaryRow, type TargetLetter,
+  TargetPicker, chosenLetters, defaultChoice, letterValue, loadTargetSetup, renderTargetBar, renderTargetLive, renderTargetSummary,
+  type LiveRow, type SummaryRow, type TargetLetter, type TargetSetup, type TargetStart,
 } from './targetView';
+import { clusteredFinger, defaultFingerChoice, targetFingers, type FingerChoice, type FingerId } from './fingerTarget';
 import { renderGateLine, type GateData } from './gateView';
 import { renderProgress, revealSection, type ProgressSection, type Range } from './progressView';
 import { periodTotals, sessionSummaries, startOfWeek, weakest } from './progress';
@@ -585,7 +586,7 @@ function renderCoach(): void {
     keys.className = 'focus-keys';
     for (const l of targetBlock.letters) keys.append(Object.assign(document.createElement('kbd'), { textContent: l.label }));
     drillFocusEl.classList.remove('is-empty');
-    drillFocusEl.replaceChildren(...tNodes('target.focusLine', { keys }));
+    drillFocusEl.replaceChildren(...tNodes(targetBlock.setup.goal === 'speed' ? 'target.speedLine' : 'target.focusLine', { keys }));
   }
   coach.update({
     path: coachPath,
@@ -624,13 +625,17 @@ async function startDrill(kind?: Drill['kind']): Promise<void> {
   const lastKind = drill?.kind === 'target' ? 'core' : drill?.kind ?? null;
   kind ??= nextKind(state, lastKind, { newSession, sentences: sentencesReady(state, corpus()) });
   if (kind === 'warmup') warmedUp = true;
-  slowOnPurpose = state.recovery || kind === 'target';
+  slowOnPurpose = state.recovery || (kind === 'target' && targetBlock?.setup.goal !== 'speed');
   hideBreakCard();
   model = await buildModel(state);
   knownKeys = new Set(model.keys.filter((k) => meetsBar(k, state)).map((k) => k.item));
   slipAt = -1;
   drill = targetBlock
-    ? targetDrill(model, state, corpus(), targetBlock.letters.map((l) => l.step), Date.now() >>> 0)
+    ? targetDrill(
+      model, state, corpus(), targetBlock.letters.map((l) => l.step), Date.now() >>> 0,
+      { ...DEFAULT_DRILL_PARAMS, targetMaxLetters: Math.max(DEFAULT_DRILL_PARAMS.targetMaxLetters, targetBlock.letters.length) },
+      { pseudo: targetBlock.setup.text === 'pseudo' },
+    )
     : nextDrill(model, state, corpus(), kind, Date.now() >>> 0);
   session = new TypingSession(drill.text, context);
   drillEvents = [];
@@ -823,6 +828,9 @@ async function finishDrill(): Promise<void> {
 
 interface TargetBlock {
   letters: TargetLetter[];
+  /** The fingers picked, or null when letters were picked. */
+  fingers: FingerId[] | null;
+  setup: TargetSetup;
   language: string;
   layout: string;
   done: number;
@@ -840,7 +848,9 @@ let offeredTarget = false;
 
 const targetBar = $('target-bar');
 const coachBarEl = document.querySelector<HTMLElement>('.coach-bar')!;
-const targetPicker = new TargetPicker($('target-pop'), (letters) => startTarget(letters), () => inputEl.focus());
+const targetPicker = new TargetPicker($('target-pop'), (start) => startTarget(start), () => inputEl.focus());
+/** Most fingers in one block: more and each key comes up too rarely to change. */
+const MAX_TARGET_FINGERS = 4;
 
 /** Every unlocked letter as the picker shows it, weakest first. */
 function targetLetters(): TargetLetter[] {
@@ -851,31 +861,43 @@ function targetLetters(): TargetLetter[] {
   }));
 }
 
-const targetMinutes = () => Math.max(1, Math.round((DEFAULT_DRILL_PARAMS.targetDrills * DEFAULT_DRILL_PARAMS.targetSeconds) / 60));
+const targetMinutes = (drills: number = loadTargetSetup().drills) => Math.max(1, Math.round((drills * DEFAULT_DRILL_PARAMS.targetSeconds) / 60));
 
-function openTargetPicker(anchor: HTMLElement | null): void {
+/**
+ * Opens the picker. Fingers come first when the letters holding up the next
+ * unlock gather on one finger; `fingers` opens it on those fingers.
+ */
+function openTargetPicker(anchor: HTMLElement | null, fingers?: FingerId[]): void {
   if (!curriculum) return;
   const letters = targetLetters();
   if (letters.length === 0) return;
+  const byFinger = targetFingers(letters, context.layout);
   const next = unlockSteps(corpus(), context.layout).find((k) => !curriculum!.unlocked.includes(k));
+  const fingerChoice: FingerChoice = fingers ?? defaultFingerChoice(byFinger);
   targetPicker.open({
     letters,
+    fingers: byFinger,
     next: next === undefined ? null : next === CAPITALS ? stageName('capitals') : keyCap(next),
+    mode: fingers || clusteredFinger(byFinger) ? 'fingers' : 'letters',
     choice: defaultChoice(letters),
+    fingerChoice,
     maxLetters: DEFAULT_DRILL_PARAMS.targetMaxLetters,
-    drills: DEFAULT_DRILL_PARAMS.targetDrills,
-    minutes: targetMinutes(),
+    maxFingers: MAX_TARGET_FINGERS,
+    setup: loadTargetSetup(),
+    drillSeconds: DEFAULT_DRILL_PARAMS.targetSeconds,
   }, anchor);
 }
 
-function startTarget(letters: TargetLetter[]): void {
+function startTarget({ letters, fingers = null, setup = loadTargetSetup() }: Partial<TargetStart> & Pick<TargetStart, 'letters'>): void {
   if (!curriculum || letters.length === 0 || finishing) return;
   // Doing a block counts as taking up the suggestion: it waits another round of drills.
   curriculum = snoozeTarget(curriculum);
   saveCurriculum(curriculum);
   targetBlock = {
-    letters, language: context.language, layout: context.layout,
-    done: 0, total: DEFAULT_DRILL_PARAMS.targetDrills, startedAt: Date.now(), events: [], unlocked: null,
+    // Going for speed, each letter is measured by its time per key.
+    letters: setup.goal === 'speed' ? letters.map((l) => ({ ...l, reason: 'slow' as const })) : letters,
+    fingers, setup, language: context.language, layout: context.layout,
+    done: 0, total: setup.drills, startedAt: Date.now(), events: [], unlocked: null,
   };
   startDrill('target').catch((err) => console.error('Failed to start drill', err));
 }
@@ -896,11 +918,16 @@ function renderTargetMode(): void {
   coachBarEl.hidden = targetBlock !== null;
   if (!targetBlock) {
     targetBar.hidden = true;
+    fingerGuide.setTargets(null);
     return;
   }
   const finished = targetBlock.done >= targetBlock.total;
+  // The keyboard dims every key but the ones the block drills.
+  fingerGuide.setTargets(targetBlock.letters.map((l) => l.step));
   renderTargetBar(targetBar, {
     letters: targetBlock.letters.map((l) => l.label), done: targetBlock.done, total: targetBlock.total, finished,
+    // Names fit the bar for one or two fingers; with more, the letters say enough.
+    fingers: targetBlock.fingers && targetBlock.fingers.length <= 2 ? targetBlock.fingers.map((f) => t(`finger.${f}`)).join(' · ') : null,
   }, finished ? null : endTarget);
 }
 
@@ -949,7 +976,7 @@ function showTargetSummary(): void {
   drillGateEl.hidden = true;
   drillFocusEl.classList.add('is-empty');
   accountNudge.hidden = true;
-  const again = notMet.length > 0 ? () => startTarget(notMet) : null;
+  const again = notMet.length > 0 ? () => startTarget({ letters: notMet, setup: block.setup }) : null;
   redrawResult = () => renderTargetSummary(resultEl, {
     rows,
     drills,
@@ -976,12 +1003,19 @@ function targetOffer(state: CurriculumState, clear: () => void): TargetOffer | n
   const next = unlockSteps(corpus(), context.layout).find((k) => !state.unlocked.includes(k));
   if (picked.length === 0 || next === undefined) return null;
   offeredTarget = true;
+  // The blocking letters gathered on one finger: offer that finger first.
+  const cluster = clusteredFinger(targetFingers(letters, context.layout));
   return {
     stuck: state.blockedDrills,
     next: next === CAPITALS ? stageName('capitals') : keyCap(next),
     keys: picked.map((l) => ({ label: l.label, value: letterValue(l), reason: l.reason })),
     minutes: targetMinutes(),
-    start: () => startTarget(picked),
+    finger: cluster === null ? null : {
+      name: t(`finger.${cluster.id}`),
+      keys: cluster.letters.filter((l) => l.blocking).map((l) => l.label),
+      start: () => startTarget({ letters: cluster.letters, fingers: [cluster.id] }),
+    },
+    start: () => startTarget({ letters: picked }),
     later: () => {
       clear();
       if (!curriculum) return;
@@ -1562,6 +1596,12 @@ async function showProgress(section?: ProgressSection): Promise<void> {
         goal = g;
         saveGoal(g);
         void showProgress();
+      },
+      onTargetFinger: (id) => {
+        showView('practice');
+        window.scrollTo(0, 0);
+        // After this click is done, or the picker's outside-click closes it right away.
+        setTimeout(() => openTargetPicker(null, [id]), 0);
       },
       plan: loadPlan(),
       onPlan: (p) => {

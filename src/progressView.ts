@@ -1,9 +1,12 @@
 import { num, pct as fmtPct, t, uiLanguage, type MessageKey } from './i18n';
 import { ROWS, keyLabel } from './layouts';
+import { fingerFor, fingerId } from './fingers';
+import type { FingerId } from './fingerTarget';
+import { drawHands, targetIcon } from './targetView';
 import {
   dailyModels, errorRateTrend, keyHeat, periodTotals, sessionSummaries, smoothedTrend, startOfDay, startOfWeek, weakest,
   weeklyTotals, weeklyTrend,
-  type PeriodTotals, type SessionSummary, type WeekTotals,
+  type KeyHeat, type PeriodTotals, type SessionSummary, type WeekTotals,
 } from './progress';
 import {
   GOAL_DAY_CHOICES, GOAL_MINUTE_CHOICES, PLAN_CUE_MAX, bestDrill, cleanPlan, dailyActiveMs, goalStreak, nextPlanned, planIcs, planUid, weekDays,
@@ -263,19 +266,69 @@ function heatBin(errorRate: number | undefined): number {
   return HEAT_BINS.filter((edge) => errorRate >= edge).length;
 }
 
-function renderKeyboard(model: WeaknessModel, mastered: ReadonlySet<string>): void {
+const HEAT_MODE_KEY = 'typing-trainer.heat-mode';
+let heatMode: 'keys' | 'fingers' = 'keys';
+try { if (localStorage.getItem(HEAT_MODE_KEY) === 'fingers') heatMode = 'fingers'; } catch { /* keys */ }
+/** The finger whose details show under the hands, in the finger view. */
+let heatFinger: FingerId | null = null;
+
+interface FingerHeat {
+  /** Error rate of its keys together, weighted by tries. */
+  errorRate: number;
+  attempts: number;
+}
+
+/** Each finger's keys taken together; fingers never used are left out. */
+function fingerHeat(heat: ReadonlyMap<string, KeyHeat>, layout: string): Map<FingerId, FingerHeat> {
+  const acc = new Map<FingerId, { e: number; n: number }>();
+  for (const [code, h] of heat) {
+    const f = fingerFor(code, layout);
+    if (!f || f.name === 'thumb') continue;
+    const id = fingerId(f) as FingerId;
+    const a = acc.get(id) ?? { e: 0, n: 0 };
+    a.e += h.errorRate * h.attempts;
+    a.n += h.attempts;
+    acc.set(id, a);
+  }
+  return new Map([...acc].map(([id, a]) => [id, { errorRate: a.n > 0 ? a.e / a.n : 0, attempts: a.n }]));
+}
+
+function renderKeyboard(model: WeaknessModel, mastered: ReadonlySet<string>, onTargetFinger: ((id: FingerId) => void) | null): void {
   const heat = keyHeat(model);
+  const layout = model.context.layout;
+  const fingers = fingerHeat(heat, layout);
+  const byFinger = heatMode === 'fingers';
+  const fingerOf = (code: string) => {
+    const f = fingerFor(code, layout);
+    return f && f.name !== 'thumb' ? (fingerId(f) as FingerId) : null;
+  };
+  document.querySelectorAll<HTMLButtonElement>('#heat-mode [data-heat]').forEach((b) => {
+    b.setAttribute('aria-checked', String(b.dataset.heat === heatMode));
+    b.onclick = () => {
+      heatMode = b.dataset.heat === 'fingers' ? 'fingers' : 'keys';
+      try { localStorage.setItem(HEAT_MODE_KEY, heatMode); } catch { /* not remembered */ }
+      renderKeyboard(model, mastered, onTargetFinger);
+    };
+  });
+  $('heat-title').textContent = t(byFinger ? 'progress.fingerHeatTitle' : 'progress.heatTitle');
+  $('heat-hint').textContent = t(byFinger ? 'progress.fingerHeatHint' : 'progress.heatHint');
   // Physical keys whose character was mastered (lower case, as the curriculum names letters).
   const masteredCodes = new Set(model.keys.filter((k) => k.code !== null && mastered.has(k.item)).map((k) => k.code!));
   const kb = el('div', 'kb');
   const keyEl = (code: string, label: string, cls = '') => {
-    const h = heat.get(code);
-    const bin = heatBin(h?.errorRate);
-    const star = masteredCodes.has(code);
+    const finger = byFinger ? fingerOf(code) : null;
+    const fh = finger === null ? undefined : fingers.get(finger);
+    const h = byFinger ? undefined : heat.get(code);
+    const bin = heatBin(byFinger ? fh?.errorRate : h?.errorRate);
+    const star = !byFinger && masteredCodes.has(code);
     const k = el('div', `kb-key heat-${bin < 0 ? 'none' : bin} ${cls}${star ? ' mastered' : ''}`, label);
     k.tabIndex = 0;
     const lines = () =>
-      h
+      byFinger
+        ? fh && finger
+          ? [t(`finger.${finger}`), t('progress.keyErrors', { pct: pct(fh.errorRate) })]
+          : [t('progress.keyTitle', { label }), t('progress.keyNotTyped')]
+        : h
         ? [
           t('progress.keyTitle', { label }), t('progress.keyErrors', { pct: pct(h.errorRate) }),
           t('progress.keyTries', { n: num(h.attempts), chars: h.chars.map(showChars).join(' ') }),
@@ -300,6 +353,54 @@ function renderKeyboard(model: WeaknessModel, mastered: ReadonlySet<string>): vo
   space.append(keyEl('Space', t('key.space'), 'kb-space'));
   kb.append(space);
   $('keyboard-heat').replaceChildren(kb);
+  renderFingerHeat(fingers, byFinger, onTargetFinger);
+}
+
+/** The finger view under the keyboard: two hands in the heat colours, and the details of the one picked. */
+function renderFingerHeat(fingers: ReadonlyMap<FingerId, FingerHeat>, shown: boolean, onTargetFinger: ((id: FingerId) => void) | null): void {
+  const host = $('finger-heat');
+  host.hidden = !shown;
+  if (!shown) return;
+  if (heatFinger === null || !fingers.has(heatFinger)) {
+    // Start on the weakest finger.
+    heatFinger = [...fingers].sort((a, b) => b[1].errorRate - a[1].errorRate)[0]?.[0] ?? null;
+  }
+  const hands = drawHands((id) => {
+    const bin = heatBin(fingers.get(id)?.errorRate);
+    return `heat-${bin < 0 ? 'none' : bin}`;
+  }, {
+    selected: heatFinger === null ? new Set() : new Set([heatFinger]),
+    mark: (id) => {
+      const f = fingers.get(id);
+      return f ? { text: pct(f.errorRate), cls: heatBin(f.errorRate) >= 2 ? 'errors' : '' } : null;
+    },
+    label: (id) => t(`finger.${id}`),
+    onPick: (id) => {
+      if (!fingers.has(id)) return;
+      heatFinger = id;
+      renderFingerHeat(fingers, true, onTargetFinger);
+      host.querySelector<HTMLElement>(`[data-finger="${id}"]`)?.focus();
+    },
+  });
+  const parts: HTMLElement[] = [hands];
+  const f = heatFinger === null ? undefined : fingers.get(heatFinger);
+  if (heatFinger !== null && f) {
+    const detail = el('div', 'finger-detail');
+    detail.append(
+      el('b', '', t(`finger.${heatFinger}`)),
+      el('span', 'finger-detail-val', t('progress.keyErrors', { pct: pct(f.errorRate) })),
+    );
+    if (onTargetFinger) {
+      const id = heatFinger;
+      const go = el('button', 'tp-go finger-detail-go');
+      go.type = 'button';
+      go.append(targetIcon(), t('progress.fingerPractice'));
+      go.addEventListener('click', () => onTargetFinger(id));
+      detail.append(go);
+    }
+    parts.push(detail);
+  }
+  host.replaceChildren(...parts);
 }
 
 // --- Weakest keys and pairs ---
@@ -713,13 +814,15 @@ export interface ProgressOptions {
    * picks another. Null while profiles are off.
    */
   keyboards?: { list: { id: string; name: string }[]; filter: string | null; onFilter: (id: string | null) => void } | null;
+  /** Opens targeted practice on one finger, from the finger view of the heatmap. */
+  onTargetFinger?: ((id: FingerId) => void) | null;
   now?: number;
 }
 
 export async function renderProgress(
   store: { forLanguage(language: string, layout?: string): Promise<KeystrokeEvent[]>; all(): Promise<KeystrokeEvent[]> },
   context: PracticeContext,
-  { range, contextName, path = null, goal, onGoal, plan, onPlan, mastered = new Set(), keyboards = null, now = Date.now() }: ProgressOptions,
+  { range, contextName, path = null, goal, onGoal, plan, onPlan, mastered = new Set(), keyboards = null, onTargetFinger = null, now = Date.now() }: ProgressOptions,
 ): Promise<void> {
   // Progress is the learner's, whatever they typed on; one keyboard only when they pick it.
   const everyKeyboard = await store.forLanguage(context.language, context.layout);
@@ -749,7 +852,7 @@ export async function renderProgress(
 
   const models = dailyModels(events, context, { days: TREND_DAYS, now });
   const model = models[models.length - 1];
-  renderKeyboard(model, mastered);
+  renderKeyboard(model, mastered, onTargetFinger);
   renderWeakTable($('weak-keys'), weakest(model.keys, minTries.key, 8), models, t('progress.emptyKeys'));
   renderWeakTable($('weak-bigrams'), weakest(model.bigrams, minTries.bigram, 8), models, t('progress.emptyPairs'));
 }

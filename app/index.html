@@ -245,9 +245,16 @@
             </details>
           </section>
           <section id="progress-keys" class="pg-card">
-            <div class="pg-card-head"><h2 data-i18n="progress.heatTitle">Errors by key</h2></div>
-            <p class="pg-sub" data-i18n="progress.heatHint">How often each key goes wrong on the first try, recent practice counting most.</p>
+            <div class="pg-card-head">
+              <h2 id="heat-title" data-i18n="progress.heatTitle">Errors by key</h2>
+              <div id="heat-mode" class="segmented heat-mode" role="radiogroup" aria-label="Show" data-i18n-aria-label="progress.heatShow">
+                <button role="radio" data-heat="keys" data-i18n="progress.heatKeys">Keys</button>
+                <button role="radio" data-heat="fingers" data-i18n="progress.heatFingers">Fingers</button>
+              </div>
+            </div>
+            <p id="heat-hint" class="pg-sub" data-i18n="progress.heatHint">How often each key goes wrong on the first try, recent practice counting most.</p>
             <div id="keyboard-heat" class="pg-kb"></div>
+            <div id="finger-heat" class="finger-heat" hidden></div>
             <div class="heat-legend" aria-hidden="true">
               <span data-i18n="progress.heat0"><i class="kb-key heat-0"></i>under 2%</span>
               <span data-i18n="progress.heat1"><i class="kb-key heat-1"></i>2–5%</span>

@@ -1347,6 +1347,7 @@ export function targetDrill(
   letters: readonly string[],
   seed: number,
   p: DrillParams = DEFAULT_DRILL_PARAMS,
+  opts: { pseudo?: boolean } = {},
 ): Drill {
   const allowed = letterSet(state);
   const focus = [...new Set(letters)].filter((c) => allowed.has(c)).slice(0, p.targetMaxLetters);
@@ -1357,7 +1358,7 @@ export function targetDrill(
 
   const rank = wordRanks(corpus);
   const real = eligibleWords(corpus, allowed).filter((w) => [...w].some(isFocus));
-  const share = pseudoShare(real.length, corpus.words.length, p);
+  const share = opts.pseudo ? 1 : pseudoShare(real.length, corpus.words.length, p);
   const pseudo = new Set<string>();
   if (share > 0) {
     const tri = trigramModel(corpus);
@@ -1368,8 +1369,10 @@ export function targetDrill(
     }
   }
   const rareLog = -Math.log(corpus.words.length + 1);
+  // Made-up words only when asked for, and only for letters that make some.
+  const realCandidates = opts.pseudo && pseudo.size > 0 ? [] : real;
   const candidates: Candidate[] = [
-    ...real.map((word) => ({ word, pseudo: false, base: 2 * density(word) - p.frequencyPull * Math.log((rank.get(word) ?? 0) + 1) })),
+    ...realCandidates.map((word) => ({ word, pseudo: false, base: 2 * density(word) - p.frequencyPull * Math.log((rank.get(word) ?? 0) + 1) })),
     ...[...pseudo].map((word) => ({ word, pseudo: true, base: 2 * density(word) + p.frequencyPull * rareLog })),
   ];
   if (candidates.length === 0) return nextDrill(model, state, corpus, 'core', seed, p);

@@ -1313,3 +1313,53 @@ button.primary:active, .rc-go:active, .kb-key:active { transform: translateY(1px
   justify-self: start; min-width: 1.9em; text-align: center; font-family: var(--mono); font-size: 13px; font-weight: 700; padding: 1px 7px;
   border-radius: 6px; background: var(--panel); color: var(--fg); border: 1px solid var(--border); box-shadow: var(--key-edge);
 }
+
+/* Targeted practice by finger: letters or fingers, the hands, more options. */
+.segmented.tp-modes { grid-template-columns: repeat(2, 1fr); margin: 10px 0 2px; }
+.segmented.tp-modes button { font-weight: 600; font-size: 14px; }
+.tp-keys { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.tp-val.slow { color: var(--fg); }
+.tp-hands { display: flex; justify-content: center; margin: 6px 0 0; }
+.tp-hands-svg { width: 100%; max-width: 380px; height: auto; overflow: visible; }
+.tp-finger-body { stroke: var(--border); stroke-width: 1; }
+.tp-finger-body.fg-left-pinky, .tp-finger-body.fg-right-pinky { fill: var(--fg-pinky); }
+.tp-finger-body.fg-left-ring, .tp-finger-body.fg-right-ring { fill: var(--fg-ring); }
+.tp-finger-body.fg-left-middle, .tp-finger-body.fg-right-middle { fill: var(--fg-middle); }
+.tp-finger-body.fg-left-index, .tp-finger-body.fg-right-index { fill: var(--fg-index); }
+.tp-finger-body.off { opacity: 0.35; }
+.tp-finger-body.heat-0 { fill: var(--heat-0); }
+.tp-finger-body.heat-1 { fill: var(--heat-1); }
+.tp-finger-body.heat-2 { fill: var(--heat-2); }
+.tp-finger-body.heat-3 { fill: var(--heat-3); }
+.tp-finger-body.heat-4 { fill: var(--heat-4); }
+.tp-finger-body.heat-none { fill: transparent; stroke-dasharray: 4 3; }
+.tp-finger.pick { cursor: pointer; }
+.tp-finger.pick:hover .tp-finger-body { filter: brightness(1.04); stroke: var(--focus); }
+.tp-finger:focus { outline: none; }
+.tp-finger:focus-visible .tp-finger-body { stroke: var(--focus); stroke-width: 2; }
+.tp-finger.sel .tp-finger-body { stroke: var(--focus); stroke-width: 3; }
+.tp-finger-check { fill: var(--focus); }
+.tp-finger-tick { stroke: #fff; stroke-width: 2; fill: none; }
+.tp-finger-mark { font: 600 11px var(--mono); fill: var(--fg); }
+.tp-finger-mark.errors { fill: var(--error); }
+.tp-palm { fill: var(--surface-2); stroke: var(--border); }
+.tp-hand-name { font-size: 11px; font-weight: 600; fill: var(--muted); }
+.tp-more { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
+.tp-more summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; width: fit-content; }
+.tp-opt-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+.tp-opt-name { color: var(--muted); }
+.tp-opt-row .tp-opt { font-size: 13px; }
+.tp-opt:disabled { opacity: 0.45; cursor: not-allowed; }
+.tb-fingers { font-weight: 600; }
+.rc-offer-letters { margin-left: 2px; }
+/* A block dims every key on the keyboard but the ones it drills. */
+.fg-targeting .fg-kb .kb-key:not(.fg-target):not(.fg-next) { opacity: 0.28; }
+.fg-targeting .fg-kb .kb-key.fg-target { box-shadow: 0 0 0 2px var(--focus); }
+.heat-mode.segmented { grid-template-columns: repeat(2, 1fr); width: min(220px, 100%); }
+.finger-heat { margin-top: 14px; }
+.finger-detail { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin-top: 8px; }
+.finger-detail-val { font-family: var(--mono); font-size: 13px; }
+.finger-detail-go { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 560px) {
+  .tp-opt-row { grid-template-columns: 1fr; gap: 4px; }
+}

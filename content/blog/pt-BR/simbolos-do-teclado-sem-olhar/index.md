@@ -1,14 +1,13 @@
 ---
 title: "Símbolos no teclado ABNT2: digite @, #, {}, [] e / sem olhar"
 description: "Onde ficam @, #, colchetes, chaves, barra e barra vertical no teclado ABNT2, qual dedo digita cada um e como aprender sem olhar."
-updated: 2026-10-29
+updated: 2026-12-23
 topic: keyboard
 cover: cover.jpg
 coverAlt: "Uma tecla Shift laranja, um sinal de mais e, ao lado, teclas com @, #, { e }"
 translation: sonderzeichen
 translatedFrom: de
 order: 13
-draft: true
 ---
 
 No teclado brasileiro ABNT2, a arroba se digita com <kbd>Shift</kbd> + <kbd>2</kbd> e a cerquilha com <kbd>Shift</kbd> + <kbd>3</kbd>. Os colchetes [ e ] têm teclas próprias à direita, e as chaves { e } ficam nas mesmas teclas, com Shift. A barra / tem uma tecla extra à direita do ponto e vírgula. Em notebooks sem essa tecla, ela sai com <kbd>AltGr</kbd> + <kbd>Q</kbd>.

@@ -889,6 +889,24 @@ describe('targeted practice', () => {
     expect(targetDrill(m, base, de, ['q'], 7).kind).toBe('core');
   });
 
+  it('writes made-up words only when asked, still each with a picked letter', () => {
+    const real = new Set(de.words);
+    for (let seed = 1; seed <= 5; seed++) {
+      const d = targetDrill(m, base, de, weak, seed, DEFAULT_DRILL_PARAMS, { pseudo: true });
+      expect(d.words.length).toBeGreaterThanOrEqual(5);
+      for (const w of d.words) {
+        expect(real.has(w), w).toBe(false);
+        expect(weak.some((c) => w.includes(c)), w).toBe(true);
+      }
+    }
+  });
+
+  it('takes more letters than the usual cap when the params allow, as for two fingers', () => {
+    const many = ['e', 'n', 'r', 'i', 's', 'a', 't', 'd'].filter((c) => unlocked.includes(c));
+    const d = targetDrill(m, base, de, many, 3, { ...DEFAULT_DRILL_PARAMS, targetMaxLetters: many.length });
+    expect(d.targets).toEqual(many);
+  });
+
   it('drills the blocking letters when asked for a target drill without letters', () => {
     const d = nextDrill(m, base, de, 'target', 3);
     expect(d.kind).toBe('target');

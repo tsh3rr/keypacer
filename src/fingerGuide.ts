@@ -27,6 +27,8 @@ export class FingerGuide {
   private moved: SVGElement[] = [];
   /** Characters unlocked so far; keys that type none of them are drawn as locked. Null shows every key as open. */
   private unlocked: ReadonlySet<string> | null = null;
+  /** Characters a targeted-practice block drills; their keys stay lit, the rest dim. Null outside a block. */
+  private targets: readonly string[] | null = null;
 
   constructor(private readonly root: HTMLElement) {
     this.captionEl = el('p', 'fg-caption');
@@ -90,6 +92,22 @@ export class FingerGuide {
     this.markLocked();
   }
 
+  /** Dims every key but the ones typing `chars`, for a targeted-practice block; null lights all keys again. */
+  setTargets(chars: readonly string[] | null): void {
+    this.targets = chars;
+    this.markTargets();
+  }
+
+  private markTargets(): void {
+    const codes = new Set<string>();
+    for (const ch of this.targets ?? []) {
+      const how = howToType(this.layout, ch);
+      if (how) codes.add(how.code);
+    }
+    this.root.classList.toggle('fg-targeting', this.targets !== null && codes.size > 0);
+    for (const [code, k] of this.keyEls) k.classList.toggle('fg-target', codes.has(code));
+  }
+
   private markLocked(): void {
     const chars = this.unlocked;
     const open = new Set<string>(['Space']);
@@ -108,6 +126,7 @@ export class FingerGuide {
       anyLocked ||= locked;
     }
     this.legendEl.querySelector<HTMLElement>('.fg-legend-locked')?.toggleAttribute('hidden', !anyLocked);
+    this.markTargets();
   }
 
   /** Redraws the keyboard and caption in the current interface language. */

@@ -50,6 +50,8 @@ export interface TargetOffer {
   /** The letters to drill, with their number as shown and why they are weak. */
   keys: { label: string; value: string; reason: 'errors' | 'slow' | 'few' }[];
   minutes: number;
+  /** When the blocking letters gather on one finger: that finger, its blocking letters and how to drill it. */
+  finger?: { name: string; keys: string[]; start: () => void } | null;
   start: () => void;
   later: () => void;
 }
@@ -211,22 +213,37 @@ function offerBox(o: TargetOffer): HTMLElement {
     if (k.value) c.append(el('small', '', k.value));
     keys.append(c);
   }
-  p.append(
-    el('b', 'rc-offer-lead', t('offer.lead')), ' ',
-    ...tNodes('offer.text', { n: o.stuck, next: o.next, count: o.keys.length, keys }),
-  );
   const row = el('div', 'rc-offer-row');
   const go = el('button', 'rc-offer-go');
   go.type = 'button';
-  go.append(targetIcon(), t('offer.start', { count: o.keys.length, min: o.minutes }));
-  go.addEventListener('click', o.start);
+  if (o.finger) {
+    // Short: the letters are already listed above, under "Until … comes".
+    p.append(
+      el('b', 'rc-offer-lead', t('offer.lead')), ' ',
+      ...tNodes('offer.fingerText', { keys: o.finger.keys.join(', '), finger: el('b', '', o.finger.name) }),
+    );
+    go.append(targetIcon(), t('offer.startFinger', { min: o.minutes }));
+    go.addEventListener('click', o.finger.start);
+    const letters = el('button', 'link-btn rc-offer-letters', t('offer.lettersOnly'));
+    letters.type = 'button';
+    letters.addEventListener('click', o.start);
+    row.append(go, letters);
+  } else {
+    p.append(
+      el('b', 'rc-offer-lead', t('offer.lead')), ' ',
+      ...tNodes('offer.text', { n: o.stuck, next: o.next, count: o.keys.length, keys }),
+    );
+    go.append(targetIcon(), t('offer.start', { count: o.keys.length, min: o.minutes }));
+    go.addEventListener('click', o.start);
+    row.append(go);
+  }
   const later = el('button', 'link-btn rc-offer-later', t('offer.later'));
   later.type = 'button';
   later.addEventListener('click', () => {
     o.later();
     box.remove();
   });
-  row.append(go, later);
+  row.append(later);
   box.append(p, row);
   return box;
 }

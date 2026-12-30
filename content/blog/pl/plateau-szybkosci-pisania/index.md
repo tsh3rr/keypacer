@@ -1,7 +1,7 @@
 ---
 title: "Tempo stoi w miejscu? Jak przełamać plateau w pisaniu na klawiaturze"
 description: Dlaczego wiele osób zatrzymuje się na 40–50 słowach na minutę i co według badań pomaga, żeby tempo pisania znowu rosło.
-updated: 2026-10-29
+updated: 2026-12-30
 topic: tips
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Krzywa, która rośnie, długo biegnie płasko, a potem znowu rośnie
 translation: tempo-plateau
 translatedFrom: de
 order: 15
-draft: true
 ---
 
 Wiele osób pisze codziennie od lat, a mimo to nie przyspiesza. To nie jest naturalna granica. Gdy tylko pisanie działa „wystarczająco dobrze”, przechodzi na autopilota, a na autopilocie niczego nowego się nie uczysz. Żeby znowu przyspieszyć, musisz przez jakiś czas świadomie ćwiczyć tuż powyżej swojego zwykłego tempa, pracować nad najsłabszymi sekwencjami liter i planować przerwy, żeby wszystko się utrwaliło.

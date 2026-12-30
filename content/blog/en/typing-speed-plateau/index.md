@@ -1,7 +1,7 @@
 ---
 title: "Stuck at the same speed? How to break through a typing plateau"
 description: Why many people get stuck at 40 to 50 words per minute and what research says helps to get your typing speed rising again.
-updated: 2026-10-29
+updated: 2026-12-30
 topic: tips
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: A curve that rises, runs flat for a long time and then rises again
 translation: tempo-plateau
 translatedFrom: de
 order: 15
-draft: true
 ---
 
 Many people have typed every day for years and still don't get any faster. That isn't a natural limit. As soon as typing works "well enough", it runs on autopilot, and on autopilot you don't learn anything new. To get faster again, you need to spend a while practising deliberately just above your usual speed, work on your weakest letter sequences and plan breaks to let it sink in.

@@ -1,7 +1,7 @@
 ---
 title: "Ta vitesse stagne ? Comment dépasser le plateau en dactylographie"
 description: Pourquoi beaucoup restent bloqués à 40 ou 50 mots par minute et ce qui aide, selon la recherche, à faire remonter ta vitesse de frappe.
-updated: 2026-10-29
+updated: 2026-12-30
 topic: tips
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Une courbe qui monte, reste plate longtemps, puis remonte
 translation: tempo-plateau
 translatedFrom: de
 order: 15
-draft: true
 ---
 
 Beaucoup de gens tapent tous les jours depuis des années et ne vont pourtant pas plus vite. Ce n'est pas une limite naturelle. Dès que la frappe fonctionne « assez bien », elle passe en pilote automatique, et en pilote automatique on n'apprend plus rien. Pour regagner de la vitesse, il faut t'entraîner un moment, consciemment, juste au-dessus de ta vitesse habituelle, travailler tes suites de lettres les plus faibles et prévoir des pauses pour que tout se consolide.

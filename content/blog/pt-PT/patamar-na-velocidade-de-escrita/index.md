@@ -1,7 +1,7 @@
 ---
 title: "A tua velocidade estagnou? Como sair do patamar na dactilografia"
 description: Porque é que muita gente fica presa nas 40 a 50 palavras por minuto e o que, segundo a investigação, ajuda a tua velocidade a voltar a subir.
-updated: 2026-10-29
+updated: 2026-12-30
 topic: tips
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Uma curva que sobe, fica plana durante muito tempo e depois volta a su
 translation: tempo-plateau
 translatedFrom: de
 order: 15
-draft: true
 ---
 
 Muita gente escreve ao teclado todos os dias há anos e mesmo assim não fica mais rápida. Isso não é um limite natural. Assim que a escrita funciona "bem que chegue", entra em piloto automático, e em piloto automático já não se aprende nada de novo. Para voltares a ganhar velocidade, tens de treinar durante algum tempo, de forma consciente, um pouco acima do teu ritmo habitual, trabalhar as sequências de letras mais fracas e prever pausas para fixar o que aprendeste.

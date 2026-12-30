@@ -1,7 +1,7 @@
 ---
 title: "Kecepatan mandek? Cara melewati plateau saat mengetik"
 description: Mengapa banyak orang tertahan di 40 hingga 50 kata per menit dan apa yang menurut penelitian membantu agar kecepatan mengetikmu naik lagi.
-updated: 2026-10-29
+updated: 2026-12-30
 topic: tips
 color: neutral
 cover: cover.jpg
@@ -9,7 +9,6 @@ coverAlt: Kurva yang naik, lama mendatar, lalu naik lagi
 translation: tempo-plateau
 translatedFrom: de
 order: 15
-draft: true
 ---
 
 Banyak orang mengetik setiap hari selama bertahun-tahun, tetapi tidak menjadi lebih cepat. Itu bukan karena batas alami. Begitu mengetik sudah "cukup baik", semuanya berjalan otomatis, dan dalam mode otomatis kita tidak lagi mempelajari hal baru. Agar kembali lebih cepat, kamu perlu berlatih secara sadar sedikit di atas tempo biasamu untuk sementara waktu, menggarap urutan huruf terlemahmu, dan menyisihkan waktu istirahat untuk pemantapan.
